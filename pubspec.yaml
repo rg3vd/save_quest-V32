@@ -58,6 +58,10 @@ dependencies:
   local_auth: ^2.3.0
   flutter_local_notifications: ^18.0.1
   timezone: ^0.10.0
+  # Phase 4 — Cloud Sync. Uncomment when Firebase project is configured.
+  # cloud_firestore: ^5.4.0
+  # workmanager: ^0.5.2
+  # connectivity_plus: ^6.0.0
 
 dev_dependencies:
   flutter_test:

@@ -187,7 +187,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
         final currentLevel = profile.level;
         final currentXp = profile.xp;
-        final xpNeeded = XpService.xpRequiredForLevel(currentLevel);
+        final xpNeeded = const XpService().xpRequiredForLevel(currentLevel);
         final xpProgress = (currentXp / xpNeeded).clamp(0.0, 1.0);
 
         final avatarConfig = profile.avatarConfig != null

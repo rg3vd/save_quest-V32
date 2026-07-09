@@ -1,8 +1,26 @@
+/// Achievement validation — Phase 1 refactor.
+///
+/// Promoted to an instance class with [AchievementService.validateRewards]
+/// as instance method (was static). Static facade retained for backward
+/// compatibility with SavingsNotifier.
+///
+/// Behavior is preserved 1:1 from the legacy implementation. Hardcoded
+/// goal IDs `'goal_a'` / `'goal_b'` will be removed in Phase 2.
+library;
+
 import '../../../data/database.dart';
 import '../../../features/gamification/models/reward_model.dart';
 
 class AchievementService {
-  static Future<List<Reward>> validateRewards({
+  const AchievementService();
+
+  /// Validate all rewards against the current deposit context, persisting
+  /// any newly-unlocked ones to the DB and returning the list of newly
+  /// unlocked rewards (in declaration order from [allRewards]).
+  ///
+  /// Caller MUST invoke this inside the deposit transaction so that the
+  /// achievement inserts roll back if the deposit fails.
+  Future<List<Reward>> validateRewards({
     required AppDatabase db,
     required int newStreak,
     required int totalSavedCents,
@@ -42,12 +60,14 @@ class AchievementService {
           break;
         case 'halfway_ps5':
           if (goalA != null) {
-            meetsCriteria = goalA.currentAmount >= (goalA.targetAmount ~/ 2);
+            meetsCriteria =
+                goalA.currentAmount >= (goalA.targetAmount ~/ 2);
           }
           break;
         case 'halfway_monitor':
           if (goalB != null) {
-            meetsCriteria = goalB.currentAmount >= (goalB.targetAmount ~/ 2);
+            meetsCriteria =
+                goalB.currentAmount >= (goalB.targetAmount ~/ 2);
           }
           break;
         case 'ps5_acquired':
@@ -92,4 +112,38 @@ class AchievementService {
     }
     return newlyUnlocked;
   }
+
+  // ----- Static facade (backward compat) -----
+  // Note: Dart does not allow static + instance methods with the same
+  // name in the same class, so the legacy static method is renamed to
+  // `validateRewardsStatic`. SavingsNotifier has been updated to call
+  // this renamed method.
+  static const _facade = AchievementService();
+
+  static Future<List<Reward>> validateRewardsStatic({
+    required AppDatabase db,
+    required int newStreak,
+    required int totalSavedCents,
+    required int depositAmountCents,
+    required int totalDepositsCount,
+    required int depositsToday,
+    required int currentLevel,
+    required bool freezeUsed,
+    required double goalAPercent,
+    required DateTime now,
+    required Set<String> unlockedIds,
+  }) =>
+      _facade.validateRewards(
+        db: db,
+        newStreak: newStreak,
+        totalSavedCents: totalSavedCents,
+        depositAmountCents: depositAmountCents,
+        totalDepositsCount: totalDepositsCount,
+        depositsToday: depositsToday,
+        currentLevel: currentLevel,
+        freezeUsed: freezeUsed,
+        goalAPercent: goalAPercent,
+        now: now,
+        unlockedIds: unlockedIds,
+      );
 }

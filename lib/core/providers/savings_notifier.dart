@@ -1,3 +1,17 @@
+/// SavingsNotifier — Phase 1 refactored.
+///
+/// This file is now a thin coordinator. The actual deposit pipeline lives
+/// in [DepositService]. A feature flag ([FeatureFlags.useNewDepositService])
+/// gates which path runs:
+///
+///   - flag OFF (default): legacy inline pipeline (preserved verbatim
+///     from the pre-refactor SavingsNotifier)
+///   - flag ON: delegates to [IDepositService.createDeposit]
+///
+/// Once the new path has been validated in production for one release
+/// cycle, the legacy pipeline will be deleted and the flag removed.
+library;
+
 import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -12,46 +26,14 @@ import '../../features/gamification/providers/quest_provider.dart';
 import '../services/gamification/xp_service.dart';
 import '../services/gamification/streak_service.dart';
 import '../services/gamification/achievement_service.dart';
+import '../feature_flags/feature_flags.dart';
+import '../providers/services_provider.dart';
+import '../services/deposits/deposit_service.dart' show IDepositService;
 
-enum ActionContext {
-  standard,
-  cli,          // CLI usage -> Hacker XP
-  bounty,       // AI Bounties -> Hacker XP
-  recovery,     // Paying penalties -> Resilience XP
-}
-class DepositResult {
-  final Deposit deposit;
-  final int xpGained;
-  final bool leveledUp;
-  final int newLevel;
-  final int streakCount;
-  final bool freezeUsed;
-  final bool isCritical;
-  final int bonusXp;
-  final int earnedCredits;
-  final Lootbox? earnedLootbox;
-  final List<Reward> newlyUnlockedRewards;
-  final int hackerXpGained;
-  final int magnateXpGained;
-  final int resilienceXpGained;
-
-  DepositResult({
-    required this.deposit,
-    required this.xpGained,
-    required this.leveledUp,
-    required this.newLevel,
-    required this.streakCount,
-    required this.freezeUsed,
-    required this.isCritical,
-    required this.bonusXp,
-    required this.earnedCredits,
-    this.earnedLootbox,
-    required this.newlyUnlockedRewards,
-    required this.hackerXpGained,
-    required this.magnateXpGained,
-    required this.resilienceXpGained,
-  });
-}
+// Re-export DepositResult and ActionContext so legacy imports
+// `import '...savings_notifier.dart'` keep working unchanged.
+export '../services/deposits/deposit_result.dart'
+    show DepositResult, ActionContext;
 
 class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
   final AppDatabase _db;
@@ -60,11 +42,95 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
   SavingsNotifier(this._db, this._ref) : super(const AsyncValue.data(null));
 
   // ==========================================
-  // TRANSACTION: CONFIRM DEPOSIT
-  // All amounts arrive as display doubles (e.g. 250.50 UAH).
-  // We convert to kopecks (int) before touching the DB.
+  // PUBLIC API — createDeposit
   // ==========================================
   Future<DepositResult?> createDeposit({
+    required double amount,
+    required double goalAPercent,
+    String? note,
+    CyberEvent? activeEvent,
+    ActionContext context = ActionContext.standard,
+  }) async {
+    final flags = _ref.read(featureFlagsProvider);
+    if (flags.useNewDepositService) {
+      return _createDepositViaService(
+        amount: amount,
+        goalAPercent: goalAPercent,
+        note: note,
+        activeEvent: activeEvent,
+        context: context,
+      );
+    }
+    return _createDepositLegacy(
+      amount: amount,
+      goalAPercent: goalAPercent,
+      note: note,
+      activeEvent: activeEvent,
+      context: context,
+    );
+  }
+
+  // ==========================================
+  // PUBLIC API — deleteDeposit
+  // ==========================================
+  Future<bool> deleteDeposit(Deposit deposit) async {
+    final flags = _ref.read(featureFlagsProvider);
+    if (flags.useNewDeleteDepositService) {
+      final service = _ref.read(depositServiceProvider);
+      state = const AsyncValue.loading();
+      try {
+        final ok = await service.deleteDeposit(deposit);
+        state = const AsyncValue.data(null);
+        return ok;
+      } catch (e, stack) {
+        state = AsyncValue.error(e, stack);
+        rethrow;
+      }
+    }
+    return _deleteDepositLegacy(deposit);
+  }
+
+  // ==========================================
+  // NEW PATH — delegates to DepositService
+  // ==========================================
+  Future<DepositResult?> _createDepositViaService({
+    required double amount,
+    required double goalAPercent,
+    String? note,
+    CyberEvent? activeEvent,
+    ActionContext context = ActionContext.standard,
+  }) async {
+    state = const AsyncValue.loading();
+    try {
+      final IDepositService service = _ref.read(depositServiceProvider);
+      final result = await service.createDeposit(
+        amount: amount,
+        goalAPercent: goalAPercent,
+        note: note,
+        activeEvent: activeEvent,
+        context: context,
+      );
+
+      if (result != null) {
+        // Post-transaction side effects (kept in notifier so the service
+        // stays free of Riverpod dependencies).
+        await _ref.read(bountyProvider.notifier).checkDeposit(amount);
+        _ref.read(questProvider.notifier).completeQuest('deposit_any');
+      }
+
+      state = const AsyncValue.data(null);
+      return result;
+    } catch (e, stack) {
+      state = AsyncValue.error(e, stack);
+      rethrow;
+    }
+  }
+
+  // ==========================================
+  // LEGACY PATH — original God Method, preserved verbatim.
+  // Will be removed once the feature flag is permanently enabled.
+  // ==========================================
+  Future<DepositResult?> _createDepositLegacy({
     required double amount,
     required double goalAPercent,
     String? note,
@@ -74,9 +140,9 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
     try {
       // --- Convert to minor units (kopecks) ---
-      final int totalCents   = displayToCents(amount);
-      final int goalACents   = (totalCents * goalAPercent / 100.0).round();
-      final int goalBCents   = totalCents - goalACents; // exact, no rounding drift
+      final int totalCents = displayToCents(amount);
+      final int goalACents = (totalCents * goalAPercent / 100.0).round();
+      final int goalBCents = totalCents - goalACents;
 
       final depositId = const Uuid().v4();
       final now = DateTime.now();
@@ -91,9 +157,6 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
         isDeleted: false,
       );
 
-      // ----------------------------------------
-      // Single atomic transaction: savings + gamification
-      // ----------------------------------------
       late UserProfile updatedProfile;
       List<Reward> newlyUnlocked = [];
       late int xpGained;
@@ -110,28 +173,37 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
       Lootbox? earnedLootbox;
 
       await _db.transaction(() async {
-        // 1. Save deposit and update goal balances
         await _db.saveDepositAndUpdateGoals(
           deposit: deposit,
           goalADelta: goalACents,
           goalBDelta: goalBCents,
         );
 
-        // 2. Load or create user profile
         var profile = await _db.getUserProfile();
         profile ??= UserProfile(
-          id: 1, xp: 0, level: 1, streakCount: 0, maxStreak: 0, freezeTokens: 0, 
-          skillPoints: 0, playerClass: null, currentTheme: 'default', avatarConfig: null,
-          penaltyBalance: 0, hackerXp: 0, magnateXp: 0, resilienceXp: 0,
-          lastBonusClaimDate: null, bonusStreak: 0, crystalsBalance: 0,
+          id: 1,
+          xp: 0,
+          level: 1,
+          streakCount: 0,
+          maxStreak: 0,
+          freezeTokens: 0,
+          skillPoints: 0,
+          playerClass: null,
+          currentTheme: 'default',
+          avatarConfig: null,
+          penaltyBalance: 0,
+          hackerXp: 0,
+          magnateXp: 0,
+          resilienceXp: 0,
+          lastBonusClaimDate: null,
+          bonusStreak: 0,
+          crystalsBalance: 0,
         );
 
-        // 3. Load unlocked skills for bonus application
         final unlockedSkillList = await _db.getUnlockedSkills();
         final unlockedSkillIds = unlockedSkillList.map((s) => s.id).toSet();
 
-        // 4. Streak calculation
-        final streakResults = StreakService.calculateStreak(
+        final streakResults = const StreakService().calculateStreak(
           lastDepositDate: profile.lastDepositDate,
           currentStreak: profile.streakCount,
           maxStreak: profile.maxStreak,
@@ -145,24 +217,19 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
         freezeUsed = streakResults['freezeUsed'] as bool;
         final currentFreezes = streakResults['freezeTokens'] as int;
 
-        // 5. XP multiplier (streak-based)
-        double multiplier = XpService.calculateStreakMultiplier(newStreak);
-
-        // Combine streak multiplier with Cyber-Event multiplier
+        double multiplier = const XpService().calculateStreakMultiplier(newStreak);
         if (activeEvent != null && activeEvent.isActive) {
           multiplier *= activeEvent.xpMultiplier;
         }
 
-        xpGained = XpService.calculateXpGained(
+        xpGained = const XpService().calculateXpGained(
           baseAmount: 100,
           multiplier: multiplier,
           playerClass: profile.playerClass,
           hasXpBoostSkill: unlockedSkillIds.contains('magnate_xp_boost'),
         );
 
-        // Critical Hit logic
         double baseCritChance = profile.playerClass == 'mage' ? 0.25 : 0.10;
-        // hacker_crit_boost: +10% crit chance
         if (unlockedSkillIds.contains('hacker_crit_boost')) {
           baseCritChance += 0.10;
         }
@@ -173,8 +240,7 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
         var currentLevel = profile.level;
         leveledUp = false;
 
-        // 5. Level-up loop
-        while (newXP >= XpService.xpRequiredForLevel(currentLevel)) {
+        while (newXP >= const XpService().xpRequiredForLevel(currentLevel)) {
           currentLevel++;
           leveledUp = true;
         }
@@ -184,64 +250,54 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
         final levelUps = finalLevel - profile.level;
         final newSkillPoints = profile.skillPoints + levelUps;
 
-        // 5a. Cyber-Market Credits calculation + Badge updates
-        // 1 Credit per 10 UAH (1000 kopecks)
         double creditsMulti = 1.0;
         if (activeEvent != null && activeEvent.isActive) {
           creditsMulti = activeEvent.creditsMultiplier;
         }
-        
         earnedCredits = ((totalCents ~/ 1000) * creditsMulti).toInt();
-        
-        // Calculate Specific Skill XP
+
         hackerXpInc = 0;
         magnateXpInc = 0;
         resilienceXpInc = 0;
 
-        // Hacker XP
         if (context == ActionContext.cli) hackerXpInc += 150;
         if (context == ActionContext.bounty) hackerXpInc += 300;
 
-        // Magnate XP
-        if (totalCents >= 50000) { // >= 500 UAH
+        if (totalCents >= 50000) {
           magnateXpInc += 250;
-        } else if (totalCents >= 10000) { // >= 100 UAH
+        } else if (totalCents >= 10000) {
           magnateXpInc += 100;
         }
-        magnateXpInc += (totalCents ~/ 500); // 1 XP per 5 UAH
+        magnateXpInc += (totalCents ~/ 500);
 
-        // Resilience XP
         if (context == ActionContext.recovery) resilienceXpInc += 200;
-        if (newStreak > 1 && newStreak % 7 == 0) resilienceXpInc += 100; // Bonus every week
-        if (newStreak >= 30) resilienceXpInc += 50; // Daily passive for long streaks
+        if (newStreak > 1 && newStreak % 7 == 0) resilienceXpInc += 100;
+        if (newStreak >= 30) resilienceXpInc += 50;
 
-        // Load or create avatar config for credit + badge updates
-        final existingConfig = profile.avatarConfig != null 
+        final existingConfig = profile.avatarConfig != null
             ? AvatarConfig.fromJson(profile.avatarConfig!)
             : const AvatarConfig();
 
-        // Calculate total saved for badge checks (loaded after save)
         final goalANow = await _db.getGoalById('goal_a');
         final goalBNow = await _db.getGoalById('goal_b');
         int totalSavedCents = 0;
         if (goalANow != null) totalSavedCents += goalANow.currentAmount;
         if (goalBNow != null) totalSavedCents += goalBNow.currentAmount;
 
-
-        // 5b. Squads update
         final squads = await _db.select(_db.squads).get();
         if (squads.isNotEmpty) {
           final squad = squads.first;
-          await (_db.update(_db.squads)..where((t) => t.id.equals(squad.id))).write(
-            SquadsCompanion(totalXp: drift.Value(squad.totalXp + xpGained + bonusXp)),
+          await (_db.update(_db.squads)
+                ..where((t) => t.id.equals(squad.id)))
+              .write(
+            SquadsCompanion(
+                totalXp: drift.Value(squad.totalXp + xpGained + bonusXp)),
           );
         }
 
-        // 6. Achievement validation (inside same transaction)
         final unlockedList = await _db.getUnlockedAchievements();
         final unlockedIds = unlockedList.map((e) => e.id).toSet();
 
-        // Lootbox drop logic
         final rnd = math.Random().nextDouble();
         if (rnd < 0.05) {
           earnedLootbox = Lootbox(
@@ -262,13 +318,13 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
         }
 
         final allDeps = await _db.getAllDeposits();
-        newlyUnlocked = await AchievementService.validateRewards(
+        newlyUnlocked = await AchievementService.validateRewardsStatic(
           db: _db,
           newStreak: newStreak,
           totalSavedCents: totalSavedCents,
           depositAmountCents: totalCents,
           totalDepositsCount: allDeps.length,
-          depositsToday: 1, // simplified
+          depositsToday: 1,
           currentLevel: finalLevel,
           freezeUsed: freezeUsed,
           goalAPercent: goalAPercent,
@@ -310,12 +366,9 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
           crystalsBalance: profile.crystalsBalance,
         );
         await _db.insertUserProfile(updatedProfile);
-      }); // end transaction
+      });
 
-      // Check Bounty
       await _ref.read(bountyProvider.notifier).checkDeposit(amount);
-
-      // Complete Daily Quest: deposit_any
       _ref.read(questProvider.notifier).completeQuest('deposit_any');
 
       state = const AsyncValue.data(null);
@@ -342,9 +395,9 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
   }
 
   // ==========================================
-  // TRANSACTION: REVERT DEPOSIT
+  // LEGACY PATH — deleteDeposit, preserved verbatim
   // ==========================================
-  Future<bool> deleteDeposit(Deposit deposit) async {
+  Future<bool> _deleteDepositLegacy(Deposit deposit) async {
     final now = DateTime.now();
     if (now.difference(deposit.createdAt).inHours >= 24) {
       return false;
@@ -366,6 +419,7 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
   }
 }
 
-final savingsNotifierProvider = StateNotifierProvider<SavingsNotifier, AsyncValue<void>>((ref) {
+final savingsNotifierProvider =
+    StateNotifierProvider<SavingsNotifier, AsyncValue<void>>((ref) {
   return SavingsNotifier(ref.watch(databaseProvider), ref);
 });

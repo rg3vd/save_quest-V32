@@ -122,4 +122,14 @@ class SettingsService {
   /// Reminder minute (0-59), default 0.
   int get reminderMinute => _box.get(_keyReminderMinute, defaultValue: 0);
   set reminderMinute(int value) => _box.put(_keyReminderMinute, value);
+
+  // ==========================================
+  // DEV-ONLY GENERIC ACCESS
+  // Used by feature_flags.dart to gate refactor paths. These methods
+  // intentionally expose the raw box for the dev-flag namespace only —
+  // production settings should still use dedicated typed getters above.
+  // ==========================================
+  dynamic rawDevGet(String key, {required dynamic defaultValue}) =>
+      _box.get(key, defaultValue: defaultValue);
+  void rawDevSet(String key, dynamic value) => _box.put(key, value);
 }

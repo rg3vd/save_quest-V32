@@ -348,6 +348,61 @@ class PriceHistory extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Batch 12 — Auto-Save Rules Engine (F29).
+///
+/// Stores user-defined rules for automatic deposit creation.
+/// Rules are evaluated by [AutoSaveRulesEngine] either on a schedule
+/// (daily check) or triggered by app events (e.g. debt closed).
+///
+/// IMPORTANT: Auto-Save does NOT perform real money transfers.
+/// It only creates a [Deposit] record in the local Drift database,
+/// simulating the transfer. The user must manually transfer funds
+/// in their real bank app.
+///
+/// Rule types:
+///   - `schedule`: "Кожен понеділок → +200₴ до PS5"
+///   - `event`: "При закритті боргу → 10% суми до Монітора"
+///   - `threshold`: "Коли баланс перевищить 5000₴ → 1000₴ до Резерву"
+class AutoSaveRules extends Table {
+  /// UUID v4 primary key.
+  TextColumn get id => text()();
+
+  /// Human-readable rule name (e.g. "Понеділковий внесок").
+  TextColumn get name => text()();
+
+  /// Rule type: 'schedule' | 'event' | 'threshold'.
+  TextColumn get ruleType => text()();
+
+  /// Target goal ID (FK to Goals.id).
+  TextColumn get goalId => text()();
+
+  /// Amount in kopecks. For 'schedule' and 'event' types, this is
+  /// the fixed amount. For 'threshold' type, this is the amount to
+  /// transfer when threshold is met.
+  IntColumn get amountCents => integer()();
+
+  /// Schedule config (JSON):
+  ///   - For 'schedule': {"dayOfWeek": 1, "hour": 9}
+  ///   - For 'event': {"trigger": "debt_closed", "percentage": 10}
+  ///   - For 'threshold': {"metric": "total_savings", "value": 500000}
+  TextColumn get configJson => text()();
+
+  /// Whether the rule is active (user can pause/resume).
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  /// Last time this rule was executed (null = never).
+  DateTimeColumn get lastExecutedAt => dateTime().nullable()();
+
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   Goals,
   Deposits,
@@ -366,6 +421,7 @@ class PriceHistory extends Table {
   JointGoalMembers,
   AvoidedPurchases,
   PriceHistory,
+  AutoSaveRules,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openConnection());
@@ -373,7 +429,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.connect(super.connection);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -775,6 +831,17 @@ class AppDatabase extends _$AppDatabase {
             // ===========================================================
             await m.createTable(priceHistory);
           }
+          if (from < 12) {
+            // ===========================================================
+            // Batch 12 — Auto-Save Rules Engine (F29).
+            //
+            // New table `auto_save_rules` for user-defined rules that
+            // automatically create deposit records on a schedule or
+            // in response to app events. Does NOT perform real money
+            // transfers — only records deposits in Drift.
+            // ===========================================================
+            await m.createTable(autoSaveRules);
+          }
         },
       );
 
@@ -1060,5 +1127,47 @@ class AppDatabase extends _$AppDatabase {
   /// Delete a price observation (e.g. user entered wrong price).
   Future<int> deletePriceHistory(String id) =>
       (delete(priceHistory)..where((t) => t.id.equals(id))).go();
+
+  // ==========================================
+  // AUTO-SAVE RULES QUERIES (Batch 12 — F29)
+  // ==========================================
+
+  /// All auto-save rules, ordered by creation date.
+  Future<List<AutoSaveRule>> getAllAutoSaveRules() =>
+      (select(autoSaveRules)..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+          .get();
+
+  /// Stream of auto-save rules for real-time UI updates.
+  Stream<List<AutoSaveRule>> watchAllAutoSaveRules() =>
+      (select(autoSaveRules)..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+          .watch();
+
+  /// Only active rules (user can pause/resume).
+  Future<List<AutoSaveRule>> getActiveAutoSaveRules() =>
+      (select(autoSaveRules)..where((t) => t.isActive.equals(true))).get();
+
+  /// Insert a new auto-save rule.
+  Future<int> insertAutoSaveRule(AutoSaveRule rule) =>
+      into(autoSaveRules).insert(rule, mode: InsertMode.insertOrReplace);
+
+  /// Update an existing rule (e.g. toggle isActive).
+  Future<bool> updateAutoSaveRule(AutoSaveRule rule) =>
+      update(autoSaveRules).replace(rule);
+
+  /// Delete a rule.
+  Future<int> deleteAutoSaveRule(String id) =>
+      (delete(autoSaveRules)..where((t) => t.id.equals(id))).go();
+
+  /// Update lastExecutedAt for a rule (called by AutoSaveRulesEngine
+  /// after successful execution).
+  Future<void> markRuleExecuted(String id, DateTime executedAt) async {
+    await (update(autoSaveRules)..where((t) => t.id.equals(id))).write(
+      AutoSaveRulesCompanion(
+        lastExecutedAt: Value(executedAt),
+        updatedAt: Value(executedAt),
+        isSynced: const Value(false),
+      ),
+    );
+  }
 }
 

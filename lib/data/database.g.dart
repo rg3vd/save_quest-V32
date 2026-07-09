@@ -8135,6 +8135,634 @@ class PriceHistoryCompanion extends UpdateCompanion<PriceHistoryData> {
   }
 }
 
+class $AutoSaveRulesTable extends AutoSaveRules
+    with TableInfo<$AutoSaveRulesTable, AutoSaveRule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AutoSaveRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _ruleTypeMeta =
+      const VerificationMeta('ruleType');
+  @override
+  late final GeneratedColumn<String> ruleType = GeneratedColumn<String>(
+      'rule_type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  @override
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+      'goal_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _amountCentsMeta =
+      const VerificationMeta('amountCents');
+  @override
+  late final GeneratedColumn<int> amountCents = GeneratedColumn<int>(
+      'amount_cents', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _configJsonMeta =
+      const VerificationMeta('configJson');
+  @override
+  late final GeneratedColumn<String> configJson = GeneratedColumn<String>(
+      'config_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+      'is_active', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _lastExecutedAtMeta =
+      const VerificationMeta('lastExecutedAt');
+  @override
+  late final GeneratedColumn<DateTime> lastExecutedAt =
+      GeneratedColumn<DateTime>('last_executed_at', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _isSyncedMeta =
+      const VerificationMeta('isSynced');
+  @override
+  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
+      'is_synced', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_synced" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _serverVersionMeta =
+      const VerificationMeta('serverVersion');
+  @override
+  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
+      'server_version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        name,
+        ruleType,
+        goalId,
+        amountCents,
+        configJson,
+        isActive,
+        lastExecutedAt,
+        createdAt,
+        updatedAt,
+        isSynced,
+        serverVersion
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'auto_save_rules';
+  @override
+  VerificationContext validateIntegrity(Insertable<AutoSaveRule> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('rule_type')) {
+      context.handle(_ruleTypeMeta,
+          ruleType.isAcceptableOrUnknown(data['rule_type']!, _ruleTypeMeta));
+    } else if (isInserting) {
+      context.missing(_ruleTypeMeta);
+    }
+    if (data.containsKey('goal_id')) {
+      context.handle(_goalIdMeta,
+          goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta));
+    } else if (isInserting) {
+      context.missing(_goalIdMeta);
+    }
+    if (data.containsKey('amount_cents')) {
+      context.handle(
+          _amountCentsMeta,
+          amountCents.isAcceptableOrUnknown(
+              data['amount_cents']!, _amountCentsMeta));
+    } else if (isInserting) {
+      context.missing(_amountCentsMeta);
+    }
+    if (data.containsKey('config_json')) {
+      context.handle(
+          _configJsonMeta,
+          configJson.isAcceptableOrUnknown(
+              data['config_json']!, _configJsonMeta));
+    } else if (isInserting) {
+      context.missing(_configJsonMeta);
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
+    }
+    if (data.containsKey('last_executed_at')) {
+      context.handle(
+          _lastExecutedAtMeta,
+          lastExecutedAt.isAcceptableOrUnknown(
+              data['last_executed_at']!, _lastExecutedAtMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    if (data.containsKey('is_synced')) {
+      context.handle(_isSyncedMeta,
+          isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta));
+    }
+    if (data.containsKey('server_version')) {
+      context.handle(
+          _serverVersionMeta,
+          serverVersion.isAcceptableOrUnknown(
+              data['server_version']!, _serverVersionMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AutoSaveRule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AutoSaveRule(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      ruleType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}rule_type'])!,
+      goalId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}goal_id'])!,
+      amountCents: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}amount_cents'])!,
+      configJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}config_json'])!,
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+      lastExecutedAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}last_executed_at']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at']),
+      isSynced: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_synced'])!,
+      serverVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}server_version'])!,
+    );
+  }
+
+  @override
+  $AutoSaveRulesTable createAlias(String alias) {
+    return $AutoSaveRulesTable(attachedDatabase, alias);
+  }
+}
+
+class AutoSaveRule extends DataClass implements Insertable<AutoSaveRule> {
+  /// UUID v4 primary key.
+  final String id;
+
+  /// Human-readable rule name (e.g. "Понеділковий внесок").
+  final String name;
+
+  /// Rule type: 'schedule' | 'event' | 'threshold'.
+  final String ruleType;
+
+  /// Target goal ID (FK to Goals.id).
+  final String goalId;
+
+  /// Amount in kopecks. For 'schedule' and 'event' types, this is
+  /// the fixed amount. For 'threshold' type, this is the amount to
+  /// transfer when threshold is met.
+  final int amountCents;
+
+  /// Schedule config (JSON):
+  ///   - For 'schedule': {"dayOfWeek": 1, "hour": 9}
+  ///   - For 'event': {"trigger": "debt_closed", "percentage": 10}
+  ///   - For 'threshold': {"metric": "total_savings", "value": 500000}
+  final String configJson;
+
+  /// Whether the rule is active (user can pause/resume).
+  final bool isActive;
+
+  /// Last time this rule was executed (null = never).
+  final DateTime? lastExecutedAt;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final bool isSynced;
+  final int serverVersion;
+  const AutoSaveRule(
+      {required this.id,
+      required this.name,
+      required this.ruleType,
+      required this.goalId,
+      required this.amountCents,
+      required this.configJson,
+      required this.isActive,
+      this.lastExecutedAt,
+      required this.createdAt,
+      this.updatedAt,
+      required this.isSynced,
+      required this.serverVersion});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['rule_type'] = Variable<String>(ruleType);
+    map['goal_id'] = Variable<String>(goalId);
+    map['amount_cents'] = Variable<int>(amountCents);
+    map['config_json'] = Variable<String>(configJson);
+    map['is_active'] = Variable<bool>(isActive);
+    if (!nullToAbsent || lastExecutedAt != null) {
+      map['last_executed_at'] = Variable<DateTime>(lastExecutedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['is_synced'] = Variable<bool>(isSynced);
+    map['server_version'] = Variable<int>(serverVersion);
+    return map;
+  }
+
+  AutoSaveRulesCompanion toCompanion(bool nullToAbsent) {
+    return AutoSaveRulesCompanion(
+      id: Value(id),
+      name: Value(name),
+      ruleType: Value(ruleType),
+      goalId: Value(goalId),
+      amountCents: Value(amountCents),
+      configJson: Value(configJson),
+      isActive: Value(isActive),
+      lastExecutedAt: lastExecutedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastExecutedAt),
+      createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      isSynced: Value(isSynced),
+      serverVersion: Value(serverVersion),
+    );
+  }
+
+  factory AutoSaveRule.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AutoSaveRule(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      ruleType: serializer.fromJson<String>(json['ruleType']),
+      goalId: serializer.fromJson<String>(json['goalId']),
+      amountCents: serializer.fromJson<int>(json['amountCents']),
+      configJson: serializer.fromJson<String>(json['configJson']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      lastExecutedAt: serializer.fromJson<DateTime?>(json['lastExecutedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      isSynced: serializer.fromJson<bool>(json['isSynced']),
+      serverVersion: serializer.fromJson<int>(json['serverVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'ruleType': serializer.toJson<String>(ruleType),
+      'goalId': serializer.toJson<String>(goalId),
+      'amountCents': serializer.toJson<int>(amountCents),
+      'configJson': serializer.toJson<String>(configJson),
+      'isActive': serializer.toJson<bool>(isActive),
+      'lastExecutedAt': serializer.toJson<DateTime?>(lastExecutedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'isSynced': serializer.toJson<bool>(isSynced),
+      'serverVersion': serializer.toJson<int>(serverVersion),
+    };
+  }
+
+  AutoSaveRule copyWith(
+          {String? id,
+          String? name,
+          String? ruleType,
+          String? goalId,
+          int? amountCents,
+          String? configJson,
+          bool? isActive,
+          Value<DateTime?> lastExecutedAt = const Value.absent(),
+          DateTime? createdAt,
+          Value<DateTime?> updatedAt = const Value.absent(),
+          bool? isSynced,
+          int? serverVersion}) =>
+      AutoSaveRule(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        ruleType: ruleType ?? this.ruleType,
+        goalId: goalId ?? this.goalId,
+        amountCents: amountCents ?? this.amountCents,
+        configJson: configJson ?? this.configJson,
+        isActive: isActive ?? this.isActive,
+        lastExecutedAt:
+            lastExecutedAt.present ? lastExecutedAt.value : this.lastExecutedAt,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+        isSynced: isSynced ?? this.isSynced,
+        serverVersion: serverVersion ?? this.serverVersion,
+      );
+  AutoSaveRule copyWithCompanion(AutoSaveRulesCompanion data) {
+    return AutoSaveRule(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      ruleType: data.ruleType.present ? data.ruleType.value : this.ruleType,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      amountCents:
+          data.amountCents.present ? data.amountCents.value : this.amountCents,
+      configJson:
+          data.configJson.present ? data.configJson.value : this.configJson,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      lastExecutedAt: data.lastExecutedAt.present
+          ? data.lastExecutedAt.value
+          : this.lastExecutedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
+      serverVersion: data.serverVersion.present
+          ? data.serverVersion.value
+          : this.serverVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AutoSaveRule(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('ruleType: $ruleType, ')
+          ..write('goalId: $goalId, ')
+          ..write('amountCents: $amountCents, ')
+          ..write('configJson: $configJson, ')
+          ..write('isActive: $isActive, ')
+          ..write('lastExecutedAt: $lastExecutedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('serverVersion: $serverVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      name,
+      ruleType,
+      goalId,
+      amountCents,
+      configJson,
+      isActive,
+      lastExecutedAt,
+      createdAt,
+      updatedAt,
+      isSynced,
+      serverVersion);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AutoSaveRule &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.ruleType == this.ruleType &&
+          other.goalId == this.goalId &&
+          other.amountCents == this.amountCents &&
+          other.configJson == this.configJson &&
+          other.isActive == this.isActive &&
+          other.lastExecutedAt == this.lastExecutedAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isSynced == this.isSynced &&
+          other.serverVersion == this.serverVersion);
+}
+
+class AutoSaveRulesCompanion extends UpdateCompanion<AutoSaveRule> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> ruleType;
+  final Value<String> goalId;
+  final Value<int> amountCents;
+  final Value<String> configJson;
+  final Value<bool> isActive;
+  final Value<DateTime?> lastExecutedAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<bool> isSynced;
+  final Value<int> serverVersion;
+  final Value<int> rowid;
+  const AutoSaveRulesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.ruleType = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.amountCents = const Value.absent(),
+    this.configJson = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.lastExecutedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AutoSaveRulesCompanion.insert({
+    required String id,
+    required String name,
+    required String ruleType,
+    required String goalId,
+    required int amountCents,
+    required String configJson,
+    this.isActive = const Value.absent(),
+    this.lastExecutedAt = const Value.absent(),
+    required DateTime createdAt,
+    this.updatedAt = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        name = Value(name),
+        ruleType = Value(ruleType),
+        goalId = Value(goalId),
+        amountCents = Value(amountCents),
+        configJson = Value(configJson),
+        createdAt = Value(createdAt);
+  static Insertable<AutoSaveRule> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? ruleType,
+    Expression<String>? goalId,
+    Expression<int>? amountCents,
+    Expression<String>? configJson,
+    Expression<bool>? isActive,
+    Expression<DateTime>? lastExecutedAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? isSynced,
+    Expression<int>? serverVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (ruleType != null) 'rule_type': ruleType,
+      if (goalId != null) 'goal_id': goalId,
+      if (amountCents != null) 'amount_cents': amountCents,
+      if (configJson != null) 'config_json': configJson,
+      if (isActive != null) 'is_active': isActive,
+      if (lastExecutedAt != null) 'last_executed_at': lastExecutedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isSynced != null) 'is_synced': isSynced,
+      if (serverVersion != null) 'server_version': serverVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AutoSaveRulesCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? name,
+      Value<String>? ruleType,
+      Value<String>? goalId,
+      Value<int>? amountCents,
+      Value<String>? configJson,
+      Value<bool>? isActive,
+      Value<DateTime?>? lastExecutedAt,
+      Value<DateTime>? createdAt,
+      Value<DateTime?>? updatedAt,
+      Value<bool>? isSynced,
+      Value<int>? serverVersion,
+      Value<int>? rowid}) {
+    return AutoSaveRulesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      ruleType: ruleType ?? this.ruleType,
+      goalId: goalId ?? this.goalId,
+      amountCents: amountCents ?? this.amountCents,
+      configJson: configJson ?? this.configJson,
+      isActive: isActive ?? this.isActive,
+      lastExecutedAt: lastExecutedAt ?? this.lastExecutedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isSynced: isSynced ?? this.isSynced,
+      serverVersion: serverVersion ?? this.serverVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (ruleType.present) {
+      map['rule_type'] = Variable<String>(ruleType.value);
+    }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (amountCents.present) {
+      map['amount_cents'] = Variable<int>(amountCents.value);
+    }
+    if (configJson.present) {
+      map['config_json'] = Variable<String>(configJson.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (lastExecutedAt.present) {
+      map['last_executed_at'] = Variable<DateTime>(lastExecutedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (isSynced.present) {
+      map['is_synced'] = Variable<bool>(isSynced.value);
+    }
+    if (serverVersion.present) {
+      map['server_version'] = Variable<int>(serverVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AutoSaveRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('ruleType: $ruleType, ')
+          ..write('goalId: $goalId, ')
+          ..write('amountCents: $amountCents, ')
+          ..write('configJson: $configJson, ')
+          ..write('isActive: $isActive, ')
+          ..write('lastExecutedAt: $lastExecutedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8160,6 +8788,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AvoidedPurchasesTable avoidedPurchases =
       $AvoidedPurchasesTable(this);
   late final $PriceHistoryTable priceHistory = $PriceHistoryTable(this);
+  late final $AutoSaveRulesTable autoSaveRules = $AutoSaveRulesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8181,7 +8810,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         jointGoals,
         jointGoalMembers,
         avoidedPurchases,
-        priceHistory
+        priceHistory,
+        autoSaveRules
       ];
 }
 
@@ -12115,6 +12745,287 @@ typedef $$PriceHistoryTableProcessedTableManager = ProcessedTableManager<
     ),
     PriceHistoryData,
     PrefetchHooks Function()>;
+typedef $$AutoSaveRulesTableCreateCompanionBuilder = AutoSaveRulesCompanion
+    Function({
+  required String id,
+  required String name,
+  required String ruleType,
+  required String goalId,
+  required int amountCents,
+  required String configJson,
+  Value<bool> isActive,
+  Value<DateTime?> lastExecutedAt,
+  required DateTime createdAt,
+  Value<DateTime?> updatedAt,
+  Value<bool> isSynced,
+  Value<int> serverVersion,
+  Value<int> rowid,
+});
+typedef $$AutoSaveRulesTableUpdateCompanionBuilder = AutoSaveRulesCompanion
+    Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> ruleType,
+  Value<String> goalId,
+  Value<int> amountCents,
+  Value<String> configJson,
+  Value<bool> isActive,
+  Value<DateTime?> lastExecutedAt,
+  Value<DateTime> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<bool> isSynced,
+  Value<int> serverVersion,
+  Value<int> rowid,
+});
+
+class $$AutoSaveRulesTableFilterComposer
+    extends Composer<_$AppDatabase, $AutoSaveRulesTable> {
+  $$AutoSaveRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ruleType => $composableBuilder(
+      column: $table.ruleType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get goalId => $composableBuilder(
+      column: $table.goalId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get amountCents => $composableBuilder(
+      column: $table.amountCents, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get configJson => $composableBuilder(
+      column: $table.configJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastExecutedAt => $composableBuilder(
+      column: $table.lastExecutedAt,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isSynced => $composableBuilder(
+      column: $table.isSynced, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverVersion => $composableBuilder(
+      column: $table.serverVersion, builder: (column) => ColumnFilters(column));
+}
+
+class $$AutoSaveRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AutoSaveRulesTable> {
+  $$AutoSaveRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ruleType => $composableBuilder(
+      column: $table.ruleType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get goalId => $composableBuilder(
+      column: $table.goalId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get amountCents => $composableBuilder(
+      column: $table.amountCents, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get configJson => $composableBuilder(
+      column: $table.configJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastExecutedAt => $composableBuilder(
+      column: $table.lastExecutedAt,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isSynced => $composableBuilder(
+      column: $table.isSynced, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverVersion => $composableBuilder(
+      column: $table.serverVersion,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$AutoSaveRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AutoSaveRulesTable> {
+  $$AutoSaveRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get ruleType =>
+      $composableBuilder(column: $table.ruleType, builder: (column) => column);
+
+  GeneratedColumn<String> get goalId =>
+      $composableBuilder(column: $table.goalId, builder: (column) => column);
+
+  GeneratedColumn<int> get amountCents => $composableBuilder(
+      column: $table.amountCents, builder: (column) => column);
+
+  GeneratedColumn<String> get configJson => $composableBuilder(
+      column: $table.configJson, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastExecutedAt => $composableBuilder(
+      column: $table.lastExecutedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSynced =>
+      $composableBuilder(column: $table.isSynced, builder: (column) => column);
+
+  GeneratedColumn<int> get serverVersion => $composableBuilder(
+      column: $table.serverVersion, builder: (column) => column);
+}
+
+class $$AutoSaveRulesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $AutoSaveRulesTable,
+    AutoSaveRule,
+    $$AutoSaveRulesTableFilterComposer,
+    $$AutoSaveRulesTableOrderingComposer,
+    $$AutoSaveRulesTableAnnotationComposer,
+    $$AutoSaveRulesTableCreateCompanionBuilder,
+    $$AutoSaveRulesTableUpdateCompanionBuilder,
+    (
+      AutoSaveRule,
+      BaseReferences<_$AppDatabase, $AutoSaveRulesTable, AutoSaveRule>
+    ),
+    AutoSaveRule,
+    PrefetchHooks Function()> {
+  $$AutoSaveRulesTableTableManager(_$AppDatabase db, $AutoSaveRulesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AutoSaveRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AutoSaveRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AutoSaveRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String> ruleType = const Value.absent(),
+            Value<String> goalId = const Value.absent(),
+            Value<int> amountCents = const Value.absent(),
+            Value<String> configJson = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+            Value<DateTime?> lastExecutedAt = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime?> updatedAt = const Value.absent(),
+            Value<bool> isSynced = const Value.absent(),
+            Value<int> serverVersion = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AutoSaveRulesCompanion(
+            id: id,
+            name: name,
+            ruleType: ruleType,
+            goalId: goalId,
+            amountCents: amountCents,
+            configJson: configJson,
+            isActive: isActive,
+            lastExecutedAt: lastExecutedAt,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            isSynced: isSynced,
+            serverVersion: serverVersion,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String name,
+            required String ruleType,
+            required String goalId,
+            required int amountCents,
+            required String configJson,
+            Value<bool> isActive = const Value.absent(),
+            Value<DateTime?> lastExecutedAt = const Value.absent(),
+            required DateTime createdAt,
+            Value<DateTime?> updatedAt = const Value.absent(),
+            Value<bool> isSynced = const Value.absent(),
+            Value<int> serverVersion = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AutoSaveRulesCompanion.insert(
+            id: id,
+            name: name,
+            ruleType: ruleType,
+            goalId: goalId,
+            amountCents: amountCents,
+            configJson: configJson,
+            isActive: isActive,
+            lastExecutedAt: lastExecutedAt,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            isSynced: isSynced,
+            serverVersion: serverVersion,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$AutoSaveRulesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $AutoSaveRulesTable,
+    AutoSaveRule,
+    $$AutoSaveRulesTableFilterComposer,
+    $$AutoSaveRulesTableOrderingComposer,
+    $$AutoSaveRulesTableAnnotationComposer,
+    $$AutoSaveRulesTableCreateCompanionBuilder,
+    $$AutoSaveRulesTableUpdateCompanionBuilder,
+    (
+      AutoSaveRule,
+      BaseReferences<_$AppDatabase, $AutoSaveRulesTable, AutoSaveRule>
+    ),
+    AutoSaveRule,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12152,4 +13063,6 @@ class $AppDatabaseManager {
       $$AvoidedPurchasesTableTableManager(_db, _db.avoidedPurchases);
   $$PriceHistoryTableTableManager get priceHistory =>
       $$PriceHistoryTableTableManager(_db, _db.priceHistory);
+  $$AutoSaveRulesTableTableManager get autoSaveRules =>
+      $$AutoSaveRulesTableTableManager(_db, _db.autoSaveRules);
 }

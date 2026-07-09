@@ -56,3 +56,26 @@ worklog.md
 
 # Flutter metadata
 .metadata
+
+# ── Phase 6: Release signing ────────────────────────────────────────
+# NEVER commit key.properties — it contains the keystore password.
+/android/key.properties
+/android/app/*.keystore
+/android/app/*.jks
+
+# ── Phase 6: Build artifacts ────────────────────────────────────────
+/android/app/build.gradle.bak
+/build/
+/.dart_tool/
+/.flutter-plugins
+/.flutter-plugins-dependencies
+/coverage/
+
+# ── Phase 6: Fastlane ───────────────────────────────────────────────
+# Fastlane stores Google Play service account JSON here.
+/fastlane/report.xml
+/fastlane/Preview.html
+/fastlane/screenshots
+/fastlane/test_output
+/fastlane/google_play_service_account.json
+/fastlane/AppleAPIKey_*.p8

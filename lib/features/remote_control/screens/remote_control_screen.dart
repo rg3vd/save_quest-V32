@@ -20,7 +20,10 @@ class RemoteControlScreen extends ConsumerStatefulWidget {
 class _RemoteControlScreenState extends ConsumerState<RemoteControlScreen> {
   final TextEditingController _ipController = TextEditingController(text: '192.168.1.');
   final TextEditingController _portController = TextEditingController(text: '8080');
-  final TextEditingController _passwordController = TextEditingController(text: 'cybervault');
+  // Phase 6 security fix: removed hardcoded 'cybervault' default.
+  // Users must enter their password each session. The remote server
+  // sets its own password; this client should not ship with a default.
+  final TextEditingController _passwordController = TextEditingController();
   
   bool _isConnecting = false;
   bool _directTouchMode = false; // Direct mouse click on tap vs Trackpad relative drag

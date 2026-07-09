@@ -1,0 +1,67 @@
+# Phase 6 — Fastlane lane definitions.
+#
+# Lanes:
+#   beta    — build + upload to TestFlight (iOS) / Internal Testing (Android)
+#   release — build + upload to Production (with phased rollout)
+#   screenshots — regenerate store screenshots (requires snapshot config)
+
+default_platform(:android)
+
+platform :android do
+  desc "Build and upload to Play Store Internal Testing"
+  lane :beta do
+    upload_to_play_store(
+      track: 'internal',
+      aab: '../build/app/outputs/bundle/release/app-release.aab',
+      skip_upload_metadata: false,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+  end
+
+  desc "Build and upload to Play Store Production"
+  lane :release do
+    upload_to_play_store(
+      track: 'production',
+      aab: '../build/app/outputs/bundle/release/app-release.aab',
+      skip_upload_metadata: false,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      rollout: '0.1',  # 10% phased rollout
+    )
+  end
+end
+
+platform :ios do
+  desc "Build and upload to TestFlight"
+  lane :beta do
+    build_app(
+      workspace: "Runner.xcworkspace",
+      scheme: "Runner",
+      export_method: "app-store",
+      export_options: {
+        provisioningProfiles: {
+          "com.piggyvault.piggyvault" => "PiggyVault App Store"
+        }
+      },
+    )
+    upload_to_testflight(
+      skip_waiting_for_build_processing: true,
+    )
+  end
+
+  desc "Build and upload to App Store Production"
+  lane :release do
+    build_app(
+      workspace: "Runner.xcworkspace",
+      scheme: "Runner",
+      export_method: "app-store",
+    )
+    upload_to_app_store(
+      skip_metadata: false,
+      skip_screenshots: true,
+      submit_for_review: true,
+      automatic_release: false,  # Manual release after review
+    )
+  end
+end

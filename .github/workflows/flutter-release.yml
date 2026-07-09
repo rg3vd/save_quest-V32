@@ -1,0 +1,309 @@
+# Phase 6 — CI/CD pipeline for PiggyVault.
+#
+# This workflow runs on every push to main/develop and on every PR.
+# It produces release artifacts only on tagged pushes (v*.*.*).
+#
+# Pipeline stages:
+#   1. analyze  — dart analyze (fail on errors)
+#   2. test     — flutter test (192 tests as of Phase 5)
+#   3. build    — flutter build apk --release --split-per-abi (Android)
+#                 flutter build ipa --export-options-plist (iOS, macOS only)
+#   4. size     — flutter build apk --analyze-size (size report)
+#   5. upload   — upload artifacts to GitHub Releases (tags only)
+#
+# Required GitHub secrets (configure in repo Settings → Secrets):
+#   ANDROID_KEYSTORE_BASE64       — base64 of piggyvault.keystore
+#   ANDROID_KEY_PROPERTIES        — contents of key.properties
+#   APPLE_CERT_BASE64             — base64 of distribution cert (.p12)
+#   APPLE_CERT_PASSWORD           — password for the .p12
+#   APPLE_PROVISIONING_PROFILE_BASE64 — base64 of .mobileprovision
+#   APPLE_TEAM_ID                 — Apple Developer Team ID
+#   FASTLANE_APPLE_API_KEY_BASE64 — base64 of App Store Connect API key (.p8)
+#   FASTLANE_APPLE_API_KEY_ID     — key ID from App Store Connect
+#   FASTLANE_APPLE_API_ISSUER_ID  — issuer ID from App Store Connect
+
+name: Release Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main, develop]
+
+env:
+  FLUTTER_VERSION: '3.27.4'
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────
+  # Stage 1: Analyze
+  # ─────────────────────────────────────────────────────────────────
+  analyze:
+    name: Analyze (dart analyze)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        working-directory: save_quest
+        run: flutter pub get
+
+      - name: Verify formatting
+        working-directory: save_quest
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze project source
+        working-directory: save_quest
+        run: dart analyze --fatal-warnings
+
+  # ─────────────────────────────────────────────────────────────────
+  # Stage 2: Test
+  # ─────────────────────────────────────────────────────────────────
+  test:
+    name: Test (flutter test)
+    runs-on: ubuntu-latest
+    needs: analyze
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        working-directory: save_quest
+        run: flutter pub get
+
+      - name: Run tests with coverage
+        working-directory: save_quest
+        run: flutter test --coverage --test-randomize-ordering-seed random
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          directory: save_quest/coverage
+          flags: unittests
+          fail_ci_if_error: false
+
+      - name: Check coverage threshold
+        working-directory: save_quest
+        run: |
+          # Fail if coverage < 70%. Adjust as the project matures.
+          COVERAGE=$(dart pub run coverage:print_coverage --lcov coverage/lcov.info 2>/dev/null | grep -oP '\d+\.\d+%' | head -1 | tr -d '%')
+          echo "Coverage: $COVERAGE%"
+          if (( $(echo "$COVERAGE < 70.0" | bc -l) )); then
+            echo "::error::Coverage $COVERAGE% is below 70% threshold"
+            exit 1
+          fi
+
+  # ─────────────────────────────────────────────────────────────────
+  # Stage 3: Build Android (release APK per-ABI + AAB)
+  # ─────────────────────────────────────────────────────────────────
+  build-android:
+    name: Build Android (APK + AAB)
+    runs-on: ubuntu-latest
+    needs: test
+    # Only build on tags or main branch pushes (not PRs).
+    if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Install dependencies
+        working-directory: save_quest
+        run: flutter pub get
+
+      - name: Decode keystore
+        working-directory: save_quest/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/piggyvault.keystore
+          echo "Keystore decoded to app/piggyvault.keystore"
+
+      - name: Write key.properties
+        working-directory: save_quest/android
+        env:
+          ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          echo "$ANDROID_KEY_PROPERTIES" > key.properties
+          # Fix the storeFile path to point to the decoded keystore.
+          sed -i 's|/absolute/path/to/piggyvault.keystore|app/piggyvault.keystore|' key.properties
+
+      - name: Build APK (split per ABI, release)
+        working-directory: save_quest
+        run: flutter build apk --release --split-per-abi --no-tree-shake-icons
+
+      - name: Build AAB (App Bundle for Play Store)
+        working-directory: save_quest
+        run: flutter build appbundle --release --no-tree-shake-icons
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-per-abi
+          path: |
+            save_quest/build/app/outputs/flutter-apk/*.apk
+          retention-days: 30
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-aab
+          path: save_quest/build/app/outputs/bundle/release/*.aab
+          retention-days: 30
+
+  # ─────────────────────────────────────────────────────────────────
+  # Stage 4: Build iOS (IPA)
+  # ─────────────────────────────────────────────────────────────────
+  build-ios:
+    name: Build iOS (IPA)
+    runs-on: macos-latest
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        working-directory: save_quest
+        run: flutter pub get
+
+      - name: Setup CocoaPods
+        working-directory: save_quest/ios
+        run: pod install
+
+      - name: Import signing certificate
+        uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.APPLE_CERT_BASE64 }}
+          p12-password: ${{ secrets.APPLE_CERT_PASSWORD }}
+
+      - name: Install provisioning profile
+        env:
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "$APPLE_PROVISIONING_PROFILE_BASE64" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/profile.mobileprovision
+
+      - name: Update ExportOptions.plist with secrets
+        working-directory: save_quest
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          sed -i '' "s/YOUR_TEAM_ID/$APPLE_TEAM_ID/g" ios/Runner/ExportOptions.plist
+          sed -i '' "s/YOUR_PROVISIONING_PROFILE_NAME/PiggyVault App Store/g" ios/Runner/ExportOptions.plist
+
+      - name: Build IPA
+        working-directory: save_quest
+        run: flutter build ipa --release --export-options-plist=ios/Runner/ExportOptions.plist --no-tree-shake-icons
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: save_quest/build/ios/ipa/*.ipa
+          retention-days: 30
+
+  # ─────────────────────────────────────────────────────────────────
+  # Stage 5: Size analysis (Android only — iOS requires paid account)
+  # ─────────────────────────────────────────────────────────────────
+  size-analysis:
+    name: APK Size Analysis
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        working-directory: save_quest
+        run: flutter pub get
+
+      - name: Build APK with --analyze-size
+        working-directory: save_quest
+        run: flutter build apk --release --analyze-size --target-platform android-arm64
+
+      - name: Upload size report
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-size-report
+          path: save_quest/build/*-size-analysis_*.json
+          retention-days: 14
+
+      - name: Comment size on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const buildDir = 'save_quest/build';
+            const files = fs.readdirSync(buildDir).filter(f => f.includes('size-analysis'));
+            if (files.length === 0) return;
+            const report = JSON.parse(fs.readFileSync(path.join(buildDir, files[0]), 'utf8'));
+            const total = (report.totalSize / 1024 / 1024).toFixed(2);
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `📦 **APK Size Report (arm64-v8a)**\n\nTotal: **${total} MB**\n\n[Full report](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`
+            });
+
+  # ─────────────────────────────────────────────────────────────────
+  # Stage 6: Release (upload artifacts to GitHub Releases)
+  # ─────────────────────────────────────────────────────────────────
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs: [build-android, build-ios]
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/android-apk-per-abi/*.apk
+            artifacts/android-aab/*.aab
+            artifacts/ios-ipa/*.ipa
+          draft: true
+          prerelease: ${{ contains(github.ref, '-rc') || contains(github.ref, '-beta') }}

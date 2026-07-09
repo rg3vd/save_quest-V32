@@ -1,0 +1,6 @@
+# Phase 6 — Fastlane Appfile for Android.
+#
+# Configure once per project. fastlane reads this to know which
+# Play Store package to publish to.
+
+package_name("com.piggyvault.piggyvault")

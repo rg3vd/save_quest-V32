@@ -1,0 +1,55 @@
+🏦 PIGGYVAULT — YOUR CYBERPUNK SAVINGS VAULT
+
+Stop letting money slip through your fingers. PiggyVault turns the boring chore of saving money into an addictive RPG-style game with XP, levels, lootboxes, and an AI coach that roasts your spending habits (in a good way).
+
+🎮 GAME-LIFIED SAVING
+• Earn XP for every deposit
+• Level up to unlock new skills
+• Maintain streaks for bonus multipliers
+• Roll for lootboxes (5% rare, 20% common)
+• Critical hits double your XP
+
+🎯 FLEXIBLE GOALS
+• Save for 1, 2, or N goals simultaneously
+• Split deposits any way you want (50/50, 70/30, etc.)
+• Track progress with neon-drenched progress bars
+• Get achievement badges for milestones
+
+🤖 AI COACH (3 PERSONAS)
+Choose your coach personality:
+• 🏴‍☠️ VAULT-17 — cynical hacker, calls you "chumba"
+• 👔 UNIT-A — cold corporate analyst, all numbers
+• 🌈 SPARK — enthusiastic cheerleader
+
+🔒 BANK-LEVEL SECURITY
+• SQLCipher AES-256 encrypted local database
+• Android Keystore / iOS Keychain for keys
+• Root/jailbreak detection
+• Certificate pinning for all API calls
+• 100% offline-first — your data never leaves your device unless you opt into cloud sync
+
+☁️ OPTIONAL CLOUD SYNC
+• Last-Write-Wins conflict resolution
+• Works offline, syncs when online
+• End-to-end encrypted
+
+📊 ANALYTICS
+• Cumulative savings chart
+• Per-goal breakdown
+• Weekly deposit trends
+• Streak calendar
+
+🌐 LANGUAGES
+• Українська (Ukrainian) — primary
+• English
+
+💎 PREMIUM (optional)
+• Unlimited goals (free: 2)
+• Unlimited AI coach (free: 3/day)
+• Advanced analytics
+• Custom themes
+
+No ads. No tracking. No selling your data. Ever.
+
+---
+Made with 💜 in Ukraine 🇺🇦

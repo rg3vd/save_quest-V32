@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Phase 6 — iOS Export Options for App Store / TestFlight distribution.
+
+  This plist is used by `flutter build ipa --export-options-plist=ios/Runner/ExportOptions.plist`.
+  It tells Xcode how to sign and package the archive.
+
+  INSTRUCTIONS:
+    1. Replace YOUR_TEAM_ID with your Apple Developer Team ID (found in
+       https://developer.apple.com/account -> Membership).
+    2. Replace YOUR_BUNDLE_ID if different (currently com.piggyvault.piggyvault).
+    3. Replace YOUR_PROVISIONING_PROFILE_NAME with the name of the
+       App Store provisioning profile created in Apple Developer Portal.
+    4. For TestFlight, use "app-store" method (same profile works).
+    5. For Ad Hoc distribution (TestFlight alternative), use "ad-hoc"
+       method and a different provisioning profile.
+
+  CI/CD note: GitHub Actions uses this file as-is. The signing certs
+  and provisioning profile are injected via environment variables
+  and the `apple-actions/import-codesign-certs` action.
+-->
+<plist version="1.0">
+<dict>
+  <!-- Method: app-store (TestFlight + App Store), ad-hoc, enterprise, development -->
+  <key>method</key>
+  <string>app-store</string>
+
+  <!-- Team ID from Apple Developer Portal. -->
+  <key>teamID</key>
+  <string>YOUR_TEAM_ID</string>
+
+  <!-- Bundle identifier of the app. -->
+  <key>uploadBundleId</key>
+  <string>com.piggyvault.piggyvault</string>
+
+  <!-- Upload symbols to App Store Connect for crash reporting. -->
+  <key>uploadSymbols</key>
+  <true/>
+
+  <!-- Upload Bitcode (deprecated in Xcode 14+, set to false). -->
+  <key>uploadBitcode</key>
+  <false/>
+
+  <!-- Compile Bitcode (deprecated, set to false). -->
+  <key>compileBitcode</key>
+  <false/>
+
+  <!-- Signing style: manual (explicit profile) or automatic (Xcode-managed). -->
+  <!-- Use manual for CI; automatic for local dev. -->
+  <key>signingStyle</key>
+  <string>manual</string>
+
+  <!-- Explicit provisioning profile (required for manual signing). -->
+  <key>provisioningProfiles</key>
+  <dict>
+    <key>com.piggyvault.piggyvault</key>
+    <string>YOUR_PROVISIONING_PROFILE_NAME</string>
+  </dict>
+
+  <!-- Code signing identity (always "iPhone Distribution" for App Store). -->
+  <key>signingCertificate</key>
+  <string>iPhone Distribution</string>
+
+  <!-- Strip Swift symbols (smaller binary). -->
+  <key>stripSwiftSymbols</key>
+  <true/>
+
+  <!-- Thin the binary for the target device (smaller download). -->
+  <key>thinning</key>
+  <string>&lt;thin-for-all-device-variants&gt;</string>
+</dict>
+</plist>

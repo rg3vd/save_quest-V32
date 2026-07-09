@@ -1,0 +1,14 @@
+# Phase 6 — Fastlane Appfile for iOS.
+#
+# Configure once per project. fastlane reads this to know which
+# App Store app to publish to.
+
+app_identifier("com.piggyvault.piggyvault")
+apple_id("your-apple-id@example.com")
+team_id("YOUR_TEAM_ID")
+
+# For automated TestFlight uploads, set:
+#   FASTLANE_APPLE_API_KEY_ID
+#   FASTLANE_APPLE_API_ISSUER_ID
+#   FASTLANE_APPLE_API_KEY_BASE64
+# in your environment (CI secrets or local .env).

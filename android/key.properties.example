@@ -1,0 +1,17 @@
+# Phase 6 — Example keystore config. Copy to `key.properties` and fill in.
+#
+# INSTRUCTIONS:
+#   1. Copy this file: cp key.properties.example key.properties
+#   2. Generate a keystore (one-time):
+#        keytool -genkey -v -keystore piggyvault.keystore \
+#          -alias piggyvault -keyalg RSA -keysize 2048 -validity 10000
+#   3. Fill in the paths and passwords below.
+#   4. NEVER commit key.properties — it's in .gitignore.
+#   5. Store a backup of the .keystore file in a secure location
+#      (e.g. 1Password, Bitwarden). If you lose it, you CANNOT
+#      publish updates to the same Play Store listing.
+
+storePassword=YOUR_STORE_PASSWORD_HERE
+keyPassword=YOUR_KEY_PASSWORD_HERE
+keyAlias=piggyvault
+storeFile=/absolute/path/to/piggyvault.keystore

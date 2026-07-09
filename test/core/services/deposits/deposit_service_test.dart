@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:piggyvault/core/services/deposits/allocation_params.dart';
 import 'package:piggyvault/core/services/deposits/deposit_service.dart';
 import 'package:piggyvault/core/services/deposits/deposit_result.dart';
 import 'package:piggyvault/data/database.dart';
@@ -18,7 +19,7 @@ void main() {
 
   tearDown(() async => db.close());
 
-  group('DepositService.createDeposit', () {
+  group('DepositService.createDeposit (legacy 2-goal API)', () {
     test('creates a deposit record in the DB', () async {
       final result = await service.createDeposit(
         amount: 100.0, // 100 UAH = 10000 cents
@@ -26,8 +27,15 @@ void main() {
       );
       expect(result, isNotNull);
       expect(result!.deposit.amount, 10000);
-      expect(result.deposit.goalAAmount, 5000);
-      expect(result.deposit.goalBAmount, 5000);
+      // Phase 2 — the returned `deposit` object has null legacy columns
+      // because it represents the input as the user submitted it. The
+      // dual-written legacy values live in the DB row, which we can
+      // read back to verify.
+      final persisted = await (db.select(db.deposits)
+            ..where((t) => t.id.equals(result.deposit.id)))
+          .getSingle();
+      expect(persisted.goalAAmount, 5000);
+      expect(persisted.goalBAmount, 5000);
 
       final allDeps = await db.getAllDeposits();
       expect(allDeps.length, 1);
@@ -202,6 +210,237 @@ void main() {
         context: ActionContext.recovery,
       );
       expect(result!.resilienceXpGained, 200);
+    });
+  });
+
+  // =========================================================================
+  // Phase 2 — N-Goals API
+  // =========================================================================
+  group('DepositService.createDepositWithAllocations (N-Goals API)', () {
+    test('2-goal allocation produces 2 allocation rows + dual-write', () async {
+      final result = await service.createDepositWithAllocations(
+        amount: 100.0,
+        allocations: const [
+          AllocationParams(goalId: 'goal_a', amountInCents: 6000),
+          AllocationParams(goalId: 'goal_b', amountInCents: 4000),
+        ],
+      );
+      expect(result, isNotNull);
+
+      // Allocation rows.
+      final allocs = await db.getAllocationsForDeposit(result!.deposit.id);
+      expect(allocs, hasLength(2));
+      expect(allocs.map((a) => a.goalId).toSet(), {'goal_a', 'goal_b'});
+
+      // Dual-write: legacy columns populated for backward compat.
+      final persisted = await (db.select(db.deposits)
+            ..where((t) => t.id.equals(result.deposit.id)))
+          .getSingle();
+      expect(persisted.goalAAmount, 6000);
+      expect(persisted.goalBAmount, 4000);
+    });
+
+    test('3-goal allocation: goal_a, goal_b, goal_c', () async {
+      // Add a third goal for this test.
+      await db.insertGoal(Goal(
+        id: 'goal_c',
+        name: 'New Bike',
+        targetAmount: 500000,
+        currentAmount: 0,
+        currency: '₴',
+        accentColor: '#F59E0B',
+        createdAt: DateTime(2026, 1, 1),
+      ));
+
+      final result = await service.createDepositWithAllocations(
+        amount: 300.0, // 30000 cents
+        allocations: const [
+          AllocationParams(goalId: 'goal_a', amountInCents: 10000),
+          AllocationParams(goalId: 'goal_b', amountInCents: 10000),
+          AllocationParams(goalId: 'goal_c', amountInCents: 10000),
+        ],
+      );
+      expect(result, isNotNull);
+
+      final allocs = await db.getAllocationsForDeposit(result!.deposit.id);
+      expect(allocs, hasLength(3));
+      expect(allocs.map((a) => a.goalId).toSet(),
+          containsAll({'goal_a', 'goal_b', 'goal_c'}));
+
+      // All three goal balances updated.
+      expect((await db.getGoalById('goal_a'))!.currentAmount, 10000);
+      expect((await db.getGoalById('goal_b'))!.currentAmount, 10000);
+      expect((await db.getGoalById('goal_c'))!.currentAmount, 10000);
+
+      // Legacy dual-write: only goal_a / goal_b sums are written.
+      // goal_c is NOT reflected in legacy columns.
+      final persisted = await (db.select(db.deposits)
+            ..where((t) => t.id.equals(result.deposit.id)))
+          .getSingle();
+      expect(persisted.goalAAmount, 10000);
+      expect(persisted.goalBAmount, 10000);
+    });
+
+    test('1-goal allocation: all funds to a single goal', () async {
+      final result = await service.createDepositWithAllocations(
+        amount: 100.0,
+        allocations: const [
+          AllocationParams(goalId: 'goal_a', amountInCents: 10000),
+        ],
+      );
+      expect(result, isNotNull);
+
+      final allocs = await db.getAllocationsForDeposit(result!.deposit.id);
+      expect(allocs, hasLength(1));
+      expect(allocs.first.goalId, 'goal_a');
+
+      expect((await db.getGoalById('goal_a'))!.currentAmount, 10000);
+      expect((await db.getGoalById('goal_b'))!.currentAmount, 0);
+
+      // Dual-write: goalBAmount = 0 (no allocation to goal_b).
+      final persisted = await (db.select(db.deposits)
+            ..where((t) => t.id.equals(result.deposit.id)))
+          .getSingle();
+      expect(persisted.goalAAmount, 10000);
+      expect(persisted.goalBAmount, 0);
+    });
+
+    test('deleteDeposit reverts ALL allocations across N goals', () async {
+      await db.insertGoal(Goal(
+        id: 'goal_c',
+        name: 'New Bike',
+        targetAmount: 500000,
+        currentAmount: 0,
+        currency: '₴',
+        accentColor: '#F59E0B',
+        createdAt: DateTime(2026, 1, 1),
+      ));
+
+      final result = await service.createDepositWithAllocations(
+        amount: 300.0,
+        allocations: const [
+          AllocationParams(goalId: 'goal_a', amountInCents: 10000),
+          AllocationParams(goalId: 'goal_b', amountInCents: 10000),
+          AllocationParams(goalId: 'goal_c', amountInCents: 10000),
+        ],
+      );
+
+      // Verify balances went up.
+      expect((await db.getGoalById('goal_a'))!.currentAmount, 10000);
+      expect((await db.getGoalById('goal_b'))!.currentAmount, 10000);
+      expect((await db.getGoalById('goal_c'))!.currentAmount, 10000);
+
+      // Delete.
+      final ok = await service.deleteDeposit(result!.deposit);
+      expect(ok, isTrue);
+
+      // All three balances reverted to 0.
+      expect((await db.getGoalById('goal_a'))!.currentAmount, 0);
+      expect((await db.getGoalById('goal_b'))!.currentAmount, 0);
+      expect((await db.getGoalById('goal_c'))!.currentAmount, 0);
+
+      // Deposit soft-deleted.
+      expect(await db.getAllDeposits(), isEmpty);
+
+      // Allocations preserved (audit trail).
+      final allocs = await db.getAllocationsForDeposit(result.deposit.id);
+      expect(allocs, hasLength(3));
+    });
+
+    test('deleteDepositById reads deposit row then deletes', () async {
+      final result = await service.createDeposit(
+        amount: 100.0,
+        goalAPercent: 50.0,
+      );
+
+      final ok = await service.deleteDepositById(result!.deposit.id);
+      expect(ok, isTrue);
+      expect(await db.getAllDeposits(), isEmpty);
+    });
+
+    test('deleteDepositById returns false for unknown id', () async {
+      final ok = await service.deleteDepositById('does-not-exist');
+      expect(ok, isFalse);
+    });
+  });
+
+  // =========================================================================
+  // Phase 2 — Validation
+  // =========================================================================
+  group('DepositService allocation validation', () {
+    test('throws AllocationSumMismatchException when sum != total', () async {
+      // 100 UAH = 10000 cents expected, but allocations sum to 6000.
+      await expectLater(
+        () => service.createDepositWithAllocations(
+          amount: 100.0,
+          allocations: const [
+            AllocationParams(goalId: 'goal_a', amountInCents: 3000),
+            AllocationParams(goalId: 'goal_b', amountInCents: 3000),
+          ],
+        ),
+        throwsA(isA<AllocationSumMismatchException>()),
+      );
+    });
+
+    test('throws UnknownGoalException for non-existent goalId', () async {
+      await expectLater(
+        () => service.createDepositWithAllocations(
+          amount: 100.0,
+          allocations: const [
+            AllocationParams(goalId: 'goal_a', amountInCents: 5000),
+            AllocationParams(
+                goalId: 'goal_xyz_not_exists', amountInCents: 5000),
+          ],
+        ),
+        throwsA(isA<UnknownGoalException>()),
+      );
+    });
+
+    test('throws DuplicateAllocationException for same goalId twice', () async {
+      await expectLater(
+        () => service.createDepositWithAllocations(
+          amount: 100.0,
+          allocations: const [
+            AllocationParams(goalId: 'goal_a', amountInCents: 5000),
+            AllocationParams(goalId: 'goal_a', amountInCents: 5000),
+          ],
+        ),
+        throwsA(isA<DuplicateAllocationException>()),
+      );
+    });
+
+    test('throws ArgumentError for zero-amount allocation', () async {
+      await expectLater(
+        () => service.createDepositWithAllocations(
+          amount: 100.0,
+          allocations: const [
+            AllocationParams(goalId: 'goal_a', amountInCents: 0),
+            AllocationParams(goalId: 'goal_b', amountInCents: 10000),
+          ],
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('legacy API converts to allocations and validates correctly',
+        () async {
+      // goalAPercent = 50.0 + 100 UAH → 5000/5000 split.
+      final result = await service.createDeposit(
+        amount: 100.0,
+        goalAPercent: 50.0,
+      );
+      expect(result, isNotNull);
+
+      // Single-goal allocation (100% to goal_a).
+      final singleGoal = await service.createDeposit(
+        amount: 100.0,
+        goalAPercent: 100.0,
+      );
+      expect(singleGoal, isNotNull);
+      final allocs =
+          await db.getAllocationsForDeposit(singleGoal!.deposit.id);
+      expect(allocs, hasLength(1)); // only goal_a, zero-allocation filtered
+      expect(allocs.first.goalId, 'goal_a');
     });
   });
 }

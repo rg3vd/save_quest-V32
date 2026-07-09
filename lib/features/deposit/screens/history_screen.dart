@@ -79,9 +79,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       if (!matchesSearch) return false;
 
                       if (_selectedFilter == 'goal_a') {
-                        return dep.goalAAmount > 0;
+                        return (dep.goalAAmount ?? 0) > 0;
                       } else if (_selectedFilter == 'goal_b') {
-                        return dep.goalBAmount > 0;
+                        return (dep.goalBAmount ?? 0) > 0;
                       }
                       return true;
                     }).toList();
@@ -211,10 +211,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
     // Determine stripe color
     final Color stripeColor;
-    if (dep.goalAAmount > 0 && dep.goalBAmount > 0) {
+    if ((dep.goalAAmount ?? 0) > 0 && (dep.goalBAmount ?? 0) > 0) {
       // Both goals — use a gradient stripe
       stripeColor = AppColors.goalA;
-    } else if (dep.goalAAmount > 0) {
+    } else if ((dep.goalAAmount ?? 0) > 0) {
       stripeColor = AppColors.goalA;
     } else {
       stripeColor = AppColors.goalB;
@@ -274,14 +274,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   Container(
                     width: 3.0,
                     decoration: BoxDecoration(
-                      gradient: dep.goalAAmount > 0 && dep.goalBAmount > 0
+                      gradient: (dep.goalAAmount ?? 0) > 0 && (dep.goalBAmount ?? 0) > 0
                           ? const LinearGradient(
                               colors: [AppColors.goalA, AppColors.goalB],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             )
                           : null,
-                      color: dep.goalAAmount > 0 && dep.goalBAmount > 0
+                      color: (dep.goalAAmount ?? 0) > 0 && (dep.goalBAmount ?? 0) > 0
                           ? null
                           : stripeColor,
                     ),
@@ -343,7 +343,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                               const SizedBox(height: 4.0),
                               Row(
                                 children: [
-                                  if (dep.goalAAmount > 0)
+                                  if ((dep.goalAAmount ?? 0) > 0)
                                     Container(
                                       width: 6,
                                       height: 6,
@@ -354,7 +354,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                         shape: BoxShape.circle,
                                       ),
                                     ),
-                                  if (dep.goalBAmount > 0)
+                                  if ((dep.goalBAmount ?? 0) > 0)
                                     Container(
                                       width: 6,
                                       height: 6,
@@ -458,7 +458,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 children: [
                   _buildModalGoalDetail(
                     goalA.name,
-                    '${formatAmount(dep.goalAAmount)} ${goalA.currency}',
+                    '${formatAmount(dep.goalAAmount ?? 0)} ${goalA.currency}',
                     AppColors.goalA,
                   ),
                   Container(
@@ -468,7 +468,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   ),
                   _buildModalGoalDetail(
                     goalB.name,
-                    '${formatAmount(dep.goalBAmount)} ${goalB.currency}',
+                    '${formatAmount(dep.goalBAmount ?? 0)} ${goalB.currency}',
                     AppColors.goalB,
                   ),
                 ],

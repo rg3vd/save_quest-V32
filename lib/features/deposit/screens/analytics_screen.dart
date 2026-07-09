@@ -223,8 +223,8 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
         spotsB.add(const FlSpot(0, 0));
 
         for (int i = 0; i < timeline.length; i++) {
-          cumA += centsToDisplay(timeline[i].goalAAmount);
-          cumB += centsToDisplay(timeline[i].goalBAmount);
+          cumA += centsToDisplay(timeline[i].goalAAmount ?? 0);
+          cumB += centsToDisplay(timeline[i].goalBAmount ?? 0);
           spotsA.add(FlSpot((i + 1).toDouble(), cumA));
           spotsB.add(FlSpot((i + 1).toDouble(), cumB));
         }
@@ -324,8 +324,8 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
 
             for (var dep in deposits) {
               if (dep.createdAt.isAfter(oneWeekAgo)) {
-                totalAWeekly += centsToDisplay(dep.goalAAmount);
-                totalBWeekly += centsToDisplay(dep.goalBAmount);
+                totalAWeekly += centsToDisplay(dep.goalAAmount ?? 0);
+                totalBWeekly += centsToDisplay(dep.goalBAmount ?? 0);
               }
             }
 

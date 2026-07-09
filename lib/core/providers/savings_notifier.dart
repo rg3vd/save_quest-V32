@@ -407,8 +407,8 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
     try {
       await _db.softDeleteDepositAndUpdateGoals(
         depositId: deposit.id,
-        goalAAmount: deposit.goalAAmount,
-        goalBAmount: deposit.goalBAmount,
+        goalAAmount: deposit.goalAAmount ?? 0,
+        goalBAmount: deposit.goalBAmount ?? 0,
       );
       state = const AsyncValue.data(null);
       return true;

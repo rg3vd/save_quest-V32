@@ -34,10 +34,15 @@ import '../gamification/lootbox_service.dart';
 import '../gamification/skill_xp_service.dart';
 import '../gamification/streak_service.dart';
 import '../gamification/xp_service.dart';
+import 'allocation_params.dart';
 import 'deposit_result.dart';
 
 /// Abstract interface — enables mocking in unit tests.
 abstract interface class IDepositService {
+  /// Legacy 2-goal API. Kept for backward compatibility with
+  /// SavingsNotifier and the existing deposit screen. Internally
+  /// converts to a single-goal allocation list and delegates to
+  /// [createDepositWithAllocations].
   Future<DepositResult?> createDeposit({
     required double amount,
     required double goalAPercent,
@@ -46,7 +51,30 @@ abstract interface class IDepositService {
     ActionContext context = ActionContext.standard,
   });
 
+  /// Phase 2 — N-Goals API. Accepts an arbitrary list of allocations.
+  ///
+  /// Validation:
+  ///   - All `goalId`s must refer to existing goals.
+  ///   - No duplicate `goalId`s.
+  ///   - Sum of all `amountInCents` MUST equal `amount * 100` (round half-up).
+  ///
+  /// Throws [AllocationSumMismatchException], [UnknownGoalException],
+  /// or [DuplicateAllocationException] on validation failure.
+  Future<DepositResult?> createDepositWithAllocations({
+    required double amount,
+    required List<AllocationParams> allocations,
+    String? note,
+    CyberEvent? activeEvent,
+    ActionContext context = ActionContext.standard,
+  });
+
+  /// Phase 2 — delete by reading allocations from `deposit_allocations`
+  /// table (no need to pass `goalAAmount`/`goalBAmount`).
   Future<bool> deleteDeposit(Deposit deposit);
+
+  /// Phase 2 — delete by depositId. Reads the deposit row first, then
+  /// delegates to [deleteDeposit].
+  Future<bool> deleteDepositById(String depositId);
 }
 
 class DepositService implements IDepositService {
@@ -98,11 +126,39 @@ class DepositService implements IDepositService {
     String? note,
     CyberEvent? activeEvent,
     ActionContext context = ActionContext.standard,
+  }) {
+    // Legacy 2-goal API: convert to a single allocation list and delegate
+    // to the new N-Goals pipeline. Zero-amount allocations are filtered
+    // out by `AllocationParams.fromLegacyGoalAPercent` so the
+    // `deposit_allocations` table only contains rows that carry real
+    // information.
+    final totalCents = displayToCents(amount);
+    final allocations = AllocationParams.fromLegacyGoalAPercent(
+      totalCents: totalCents,
+      goalAPercent: goalAPercent,
+    );
+    return createDepositWithAllocations(
+      amount: amount,
+      allocations: allocations,
+      note: note,
+      activeEvent: activeEvent,
+      context: context,
+    );
+  }
+
+  @override
+  Future<DepositResult?> createDepositWithAllocations({
+    required double amount,
+    required List<AllocationParams> allocations,
+    String? note,
+    CyberEvent? activeEvent,
+    ActionContext context = ActionContext.standard,
   }) async {
     // --- Convert to minor units (kopecks) ---
     final int totalCents = displayToCents(amount);
-    final int goalACents = (totalCents * goalAPercent / 100.0).round();
-    final int goalBCents = totalCents - goalACents;
+
+    // --- Validate allocations BEFORE touching the DB ---
+    await _validateAllocations(allocations: allocations, totalCents: totalCents);
 
     final depositId = _uuid.v4();
     final now = DateTime.now();
@@ -110,12 +166,26 @@ class DepositService implements IDepositService {
     final deposit = Deposit(
       id: depositId,
       amount: totalCents,
-      goalAAmount: goalACents,
-      goalBAmount: goalBCents,
+      // Phase 2 — legacy columns are now nullable. They will be
+      // populated by `saveDepositWithAllocations` for backward
+      // compatibility with UI code that still reads them.
+      goalAAmount: null,
+      goalBAmount: null,
       note: note,
       createdAt: now,
       isDeleted: false,
     );
+
+    // Build the allocation rows to insert alongside the deposit.
+    final allocationRows = allocations
+        .map((a) => DepositAllocation(
+              id: _uuid.v4(),
+              depositId: depositId,
+              goalId: a.goalId,
+              amount: a.amountInCents,
+              createdAt: now,
+            ))
+        .toList();
 
     // ----- Transaction-scoped late vars -----
     late UserProfile updatedProfile;
@@ -133,12 +203,21 @@ class DepositService implements IDepositService {
     late int resilienceXpInc;
     Lootbox? earnedLootbox;
 
+    // Compute legacy goalAPercent for AchievementService (split_master
+    // achievement requires exactly 50.0%). Derive from allocations:
+    //   goalAPercent = (sum of goal_a allocations / total) * 100
+    final goalASum = allocations
+        .where((a) => a.goalId == 'goal_a')
+        .fold<int>(0, (s, a) => s + a.amountInCents);
+    final double goalAPercent =
+        totalCents == 0 ? 0.0 : (goalASum / totalCents) * 100.0;
+
     await _db.transaction(() async {
-      // 1. Save deposit and update goal balances
-      await _db.saveDepositAndUpdateGoals(
+      // 1. Save deposit + allocations + update goal balances (atomic).
+      //    This method also dual-writes legacy goalAAmount/goalBAmount.
+      await _db.saveDepositWithAllocations(
         deposit: deposit,
-        goalADelta: goalACents,
-        goalBDelta: goalBCents,
+        allocations: allocationRows,
       );
 
       // 2. Load or create user profile
@@ -239,12 +318,12 @@ class DepositService implements IDepositService {
           ? AvatarConfig.fromJson(profile.avatarConfig!)
           : const AvatarConfig();
 
-      // Total saved (legacy 2-goal hardcode — replaced in Phase 2)
-      final goalANow = await _db.getGoalById('goal_a');
-      final goalBNow = await _db.getGoalById('goal_b');
-      int totalSavedCents = 0;
-      if (goalANow != null) totalSavedCents += goalANow.currentAmount;
-      if (goalBNow != null) totalSavedCents += goalBNow.currentAmount;
+      // Total saved — Phase 2: sum ALL goals' currentAmount, not just
+      // goal_a and goal_b. This makes achievements like
+      // `corporate_magnate` fire correctly when the user has 3+ goals.
+      final allGoals = await _db.getAllGoals();
+      int totalSavedCents =
+          allGoals.fold<int>(0, (s, g) => s + g.currentAmount);
 
       // Squads update
       final squads = await _db.select(_db.squads).get();
@@ -336,15 +415,76 @@ class DepositService implements IDepositService {
     if (now.difference(deposit.createdAt).inHours >= 24) {
       return false;
     }
-    await _db.softDeleteDepositAndUpdateGoals(
-      depositId: deposit.id,
-      goalAAmount: deposit.goalAAmount,
-      goalBAmount: deposit.goalBAmount,
-    );
+    // Phase 2 — use the new allocations-aware delete which reads
+    // amounts from `deposit_allocations` rather than the legacy columns.
+    await _db.softDeleteDepositAndRevertAllocations(deposit.id);
     return true;
   }
 
+  @override
+  Future<bool> deleteDepositById(String depositId) async {
+    // Read the deposit row to check the 24h window.
+    final deposit = await (_db.select(_db.deposits)
+          ..where((t) => t.id.equals(depositId)))
+        .getSingleOrNull();
+    if (deposit == null) return false;
+    return deleteDeposit(deposit);
+  }
+
   // ----- Helpers -----
+
+  /// Validate that:
+  ///   1. No allocation has amountInCents <= 0.
+  ///   2. No duplicate goalId.
+  ///   3. Sum of all amountInCents equals [totalCents].
+  ///   4. All goalIds refer to existing goals.
+  ///
+  /// Throws [AllocationSumMismatchException], [DuplicateAllocationException],
+  /// or [UnknownGoalException] on failure.
+  ///
+  /// Reads the goals table to validate goalIds — caller must invoke
+  /// this OUTSIDE the deposit transaction so the validation failure
+  /// aborts BEFORE any DB write.
+  Future<void> _validateAllocations({
+    required List<AllocationParams> allocations,
+    required int totalCents,
+  }) async {
+    // (1) All amounts must be positive.
+    for (final a in allocations) {
+      if (a.amountInCents <= 0) {
+        throw ArgumentError.value(
+          a.amountInCents,
+          'amountInCents',
+          'must be > 0; filter out zero-amount allocations before calling',
+        );
+      }
+    }
+
+    // (2) No duplicate goalIds.
+    final seenGoals = <String>{};
+    for (final a in allocations) {
+      if (!seenGoals.add(a.goalId)) {
+        throw DuplicateAllocationException(a.goalId);
+      }
+    }
+
+    // (3) Sum must equal total.
+    final sum = allocations.fold<int>(0, (s, a) => s + a.amountInCents);
+    if (sum != totalCents) {
+      throw AllocationSumMismatchException(totalCents, sum);
+    }
+
+    // (4) All goalIds must exist in the goals table.
+    if (allocations.isNotEmpty) {
+      final allGoals = await _db.getAllGoals();
+      final knownGoalIds = allGoals.map((g) => g.id).toSet();
+      for (final a in allocations) {
+        if (!knownGoalIds.contains(a.goalId)) {
+          throw UnknownGoalException(a.goalId);
+        }
+      }
+    }
+  }
 
   SkillXpContext _mapContext(ActionContext ctx) {
     switch (ctx) {

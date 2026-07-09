@@ -19,6 +19,10 @@ class PiggyVaultBackup {
   // Drift tables — each is a List of JSON-serializable maps (camelCase keys).
   final List<Map<String, dynamic>> goals;
   final List<Map<String, dynamic>> deposits;
+  /// Phase 2 — N-Goals allocations. Empty list for legacy v1 backups;
+  /// the restore path backfills from `deposits.goalAAmount/goalBAmount`
+  /// when this list is empty.
+  final List<Map<String, dynamic>> depositAllocations;
   final List<Map<String, dynamic>> userProfiles;
   final List<Map<String, dynamic>> unlockedAchievements;
   final List<Map<String, dynamic>> unlockedSkills;
@@ -42,6 +46,7 @@ class PiggyVaultBackup {
     required this.appVersion,
     required this.goals,
     required this.deposits,
+    this.depositAllocations = const [],
     required this.userProfiles,
     required this.unlockedAchievements,
     required this.unlockedSkills,
@@ -64,6 +69,7 @@ class PiggyVaultBackup {
         'appVersion': appVersion,
         'goals': goals,
         'deposits': deposits,
+        'depositAllocations': depositAllocations,
         'userProfiles': userProfiles,
         'unlockedAchievements': unlockedAchievements,
         'unlockedSkills': unlockedSkills,
@@ -89,6 +95,7 @@ class PiggyVaultBackup {
       appVersion: json['appVersion'] as String? ?? 'unknown',
       goals: _castList(json['goals']),
       deposits: _castList(json['deposits']),
+      depositAllocations: _castList(json['depositAllocations']),
       userProfiles: _castList(json['userProfiles']),
       unlockedAchievements: _castList(json['unlockedAchievements']),
       unlockedSkills: _castList(json['unlockedSkills']),
@@ -119,7 +126,10 @@ class PiggyVaultBackup {
 
 /// Service for exporting and importing full app backups as JSON files.
 class BackupService {
-  static const int _currentBackupVersion = 1;
+  /// Phase 2 — bumped to 2 to add `depositAllocations` table.
+  /// v1 backups (no `depositAllocations` key) are still importable;
+  /// allocations are backfilled from legacy `goalAAmount/goalBAmount`.
+  static const int _currentBackupVersion = 2;
   static const String _appVersion = '1.0.0';
   static const String _backupFileName = 'piggyvault_backup';
   static const String _backupMimeType = 'application/json';
@@ -141,6 +151,8 @@ class BackupService {
       appVersion: _appVersion,
       goals: await _readAll(_db.select(_db.goals)),
       deposits: await _readAll(_db.select(_db.deposits)),
+      depositAllocations:
+          await _readAll(_db.select(_db.depositAllocations)),
       userProfiles: await _readAll(_db.select(_db.userProfiles)),
       unlockedAchievements:
           await _readAll(_db.select(_db.unlockedAchievements)),
@@ -241,6 +253,7 @@ class BackupService {
       const tables = [
         'goals',
         'deposits',
+        'deposit_allocations',
         'user_profiles',
         'unlocked_achievements',
         'unlocked_skills',
@@ -262,6 +275,7 @@ class BackupService {
       // 2. Insert backup data using typed Drift insertOrReplace
       await _insertGoals(backup.goals);
       await _insertDeposits(backup.deposits);
+      await _insertDepositAllocations(backup.depositAllocations, backup.deposits);
       await _insertUserProfiles(backup.userProfiles);
       await _insertAchievements(backup.unlockedAchievements);
       await _insertSkills(backup.unlockedSkills);
@@ -308,14 +322,75 @@ class BackupService {
             Deposit(
               id: r['id'] as String,
               amount: r['amount'] as int,
-              goalAAmount: r['goalAAmount'] as int,
-              goalBAmount: r['goalBAmount'] as int,
+              // Phase 2 — legacy columns are nullable. Backwards-compat:
+              // legacy v1 backups wrote ints here, so we cast through
+              // dynamic. v2 backups also include them (dual-write).
+              goalAAmount: r['goalAAmount'] as int?,
+              goalBAmount: r['goalBAmount'] as int?,
               note: r['note'] as String?,
               createdAt: _parseDate(r['createdAt']),
               isDeleted: r['isDeleted'] as bool? ?? false,
             ),
             mode: InsertMode.insertOrReplace,
           );
+    }
+  }
+
+  /// Insert `deposit_allocations` rows. For legacy v1 backups where
+  /// `depositAllocations` is empty, backfill from the deposit's
+  /// legacy `goalAAmount` / `goalBAmount` columns.
+  ///
+  /// This mirrors the v1→v2 DB migration logic, ensuring that a v1
+  /// backup restored into a v2 schema produces the same allocation
+  /// rows that would have been created by the migration.
+  Future<void> _insertDepositAllocations(
+    List<Map<String, dynamic>> allocationRows,
+    List<Map<String, dynamic>> depositRows,
+  ) async {
+    if (allocationRows.isNotEmpty) {
+      // v2 backup — insert directly.
+      for (final r in allocationRows) {
+        await _db.into(_db.depositAllocations).insert(
+              DepositAllocation(
+                id: r['id'] as String,
+                depositId: r['depositId'] as String,
+                goalId: r['goalId'] as String,
+                amount: r['amount'] as int,
+                createdAt: _parseDate(r['createdAt']),
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+      }
+    } else {
+      // v1 backup — backfill allocations from legacy columns.
+      for (final d in depositRows) {
+        final depositId = d['id'] as String;
+        final createdAt = _parseDate(d['createdAt']);
+        final goalA = d['goalAAmount'] as int?;
+        final goalB = d['goalBAmount'] as int?;
+        if (goalA != null && goalA > 0) {
+          await _db.into(_db.depositAllocations).insert(
+                DepositAllocation(
+                  id: 'restore_goal_a_$depositId',
+                  depositId: depositId,
+                  goalId: 'goal_a',
+                  amount: goalA,
+                  createdAt: createdAt,
+                ),
+              );
+        }
+        if (goalB != null && goalB > 0) {
+          await _db.into(_db.depositAllocations).insert(
+                DepositAllocation(
+                  id: 'restore_goal_b_$depositId',
+                  depositId: depositId,
+                  goalId: 'goal_b',
+                  amount: goalB,
+                  createdAt: createdAt,
+                ),
+              );
+        }
+      }
     }
   }
 
@@ -595,7 +670,20 @@ class BackupService {
   // ────────────────────────────────────────────
 
   /// Exports all non-deleted deposits as a CSV file and opens share sheet.
-  /// CSV format: date,goalA_name,goalA_amount,goalB_name,goalB_amount,currency,note
+  ///
+  /// CSV v2 format (one row per deposit):
+  ///   date,goalA_name,goalA_amount,goalB_name,goalB_amount,total_amount,
+  ///   currency,note,allocations
+  ///
+  /// The `allocations` column contains a JSON array of
+  /// `{"goalId":..., "amount":...}` objects (amounts in display units,
+  /// not kopecks). Empty array `[]` if there are no allocations
+  /// (e.g. for legacy v1 deposits that have only goalAAmount/goalBAmount
+  /// and no rows in `deposit_allocations`).
+  ///
+  /// Legacy columns (goalA_amount, goalB_amount) are kept for backward
+  /// compatibility with spreadsheet users and v1 importers.
+  ///
   /// Returns the file path on success.
   /// Throws [StateError] if no deposits exist.
   Future<String> exportCsv() async {
@@ -625,18 +713,30 @@ class BackupService {
     buffer.write('\uFEFF');
     // Header
     buffer.writeln(
-        'date,goalA_name,goalA_amount,goalB_name,goalB_amount,total_amount,currency,note');
+        'date,goalA_name,goalA_amount,goalB_name,goalB_amount,total_amount,currency,note,allocations');
 
     // Rows
     for (final d in deposits) {
       final date = d.createdAt.toIso8601String().split('T').first;
       final noteEscaped = _csvEscape(d.note ?? '');
-      final goalAAmount = (d.goalAAmount / 100).toStringAsFixed(2);
-      final goalBAmount = (d.goalBAmount / 100).toStringAsFixed(2);
+      // Phase 2 — legacy columns are nullable. Coalesce to 0 for CSV.
+      final goalAAmount = ((d.goalAAmount ?? 0) / 100).toStringAsFixed(2);
+      final goalBAmount = ((d.goalBAmount ?? 0) / 100).toStringAsFixed(2);
       final totalAmount = (d.amount / 100).toStringAsFixed(2);
 
+      // Phase 2 — read all allocations for this deposit and emit a
+      // JSON array of {goalId, amount} pairs (amounts in display units).
+      final allocations = await _db.getAllocationsForDeposit(d.id);
+      final allocationsJson = jsonEncode(allocations
+          .map((a) => {
+                'goalId': a.goalId,
+                'amount': (a.amount / 100).toStringAsFixed(2),
+              })
+          .toList());
+      final allocationsEscaped = _csvEscape(allocationsJson);
+
       buffer.writeln(
-          '$date,${_csvEscape(goalAName)},$goalAAmount,${_csvEscape(goalBName)},$goalBAmount,$totalAmount,$currency,$noteEscaped');
+          '$date,${_csvEscape(goalAName)},$goalAAmount,${_csvEscape(goalBName)},$goalBAmount,$totalAmount,$currency,$noteEscaped,$allocationsEscaped');
     }
 
     // 4. Write to temp file
@@ -675,13 +775,26 @@ class BackupService {
 
   /// Import deposits from a CSV file.
   ///
-  /// Expected CSV format (header row required):
-  /// `date,amount,goal_a,goal_b,note`
+  /// Supported CSV formats (header row required):
+  ///
+  /// **v1** (legacy):
+  ///   `date,amount,goal_a,goal_b,note`
+  ///
+  /// **v2** (current, also emitted by [exportCsv]):
+  ///   `date,goalA_name,goalA_amount,goalB_name,goalB_amount,total_amount,
+  ///    currency,note,allocations`
+  ///
+  /// The importer auto-detects the format from the header. v2 files
+  /// with the `allocations` column produce rows in `deposit_allocations`;
+  /// v1 files only populate the legacy `goalAAmount/goalBAmount` columns
+  /// (and the migration's backfill is NOT triggered because we insert
+  /// directly — caller should run a one-time backfill if needed).
   ///
   /// - date: ISO 8601 or `dd.MM.yyyy` format
   /// - amount: total deposit in display units (hryvnias, not kopecks)
-  /// - goal_a: amount for Goal A (display units)
-  /// - goal_b: amount for Goal B (display units)
+  /// - goal_a / goalA_amount: amount for Goal A (display units)
+  /// - goal_b / goalB_amount: amount for Goal B (display units)
+  /// - allocations: JSON array of `{"goalId":..., "amount":...}` (v2 only)
   /// - note: optional memo text
   ///
   /// Returns the number of successfully imported rows.
@@ -704,20 +817,26 @@ class BackupService {
 
     if (lines.length < 2) return 0; // need at least header + 1 row
 
-    // 2. Parse header
-    final header = _parseCsvLine(lines[0]).map((s) => s.toLowerCase().trim()).toList();
-    final requiredCols = ['date', 'amount'];
-    for (final col in requiredCols) {
-      if (!header.contains(col)) {
-        throw FormatException('Missing required column: $col');
-      }
+    // 2. Parse header — accept both v1 and v2 column names.
+    final header =
+        _parseCsvLine(lines[0]).map((s) => s.toLowerCase().trim()).toList();
+
+    // Required: some form of `date` and some form of `amount`/`total_amount`.
+    final dateIdx = header.indexOf('date');
+    if (dateIdx == -1) {
+      throw const FormatException('Missing required column: date');
+    }
+    int amountIdx = header.indexOf('amount');
+    if (amountIdx == -1) amountIdx = header.indexOf('total_amount');
+    if (amountIdx == -1) {
+      throw const FormatException('Missing required column: amount or total_amount');
     }
 
-    final dateIdx = header.indexOf('date');
-    final amountIdx = header.indexOf('amount');
-    final goalAIdx = header.indexOf('goal_a');
-    final goalBIdx = header.indexOf('goal_b');
+    // Optional columns — accept both v1 and v2 names.
+    final goalAIdx = _firstIndexOf(header, ['goal_a', 'goala_amount']);
+    final goalBIdx = _firstIndexOf(header, ['goal_b', 'goalb_amount']);
     final noteIdx = header.indexOf('note');
+    final allocationsIdx = header.indexOf('allocations');
 
     // 3. Parse and insert rows in a transaction
     int importedCount = 0;
@@ -733,10 +852,8 @@ class BackupService {
         DateTime? date;
         try {
           final dateStr = fields[dateIdx].trim();
-          // Try ISO 8601 first
           date = DateTime.tryParse(dateStr);
           if (date == null) {
-            // Try dd.MM.yyyy
             final parts = dateStr.split('.');
             if (parts.length == 3) {
               date = DateTime(
@@ -747,7 +864,7 @@ class BackupService {
             }
           }
         } catch (_) {
-          continue; // skip invalid row
+          continue;
         }
         if (date == null) continue;
 
@@ -769,10 +886,12 @@ class BackupService {
             ? fields[noteIdx].trim()
             : 'CSV Import';
 
-        // Insert deposit
+        final depositId = '${DateTime.now().millisecondsSinceEpoch}_$i';
+
+        // Insert deposit (legacy columns always populated for compat).
         await _db.into(_db.deposits).insert(
               Deposit(
-                id: '${DateTime.now().millisecondsSinceEpoch}_$i',
+                id: depositId,
                 amount: amount.round(),
                 goalAAmount: goalA.round(),
                 goalBAmount: goalB.round(),
@@ -782,11 +901,82 @@ class BackupService {
               ),
             );
 
+        // Phase 2 — if the CSV has an `allocations` column, parse and
+        // insert allocation rows. This is the canonical N-Goals path.
+        if (allocationsIdx >= 0 && allocationsIdx < fields.length) {
+          final allocationsStr = fields[allocationsIdx].trim();
+          if (allocationsStr.isNotEmpty && allocationsStr != '[]') {
+            try {
+              final parsed = jsonDecode(allocationsStr);
+              if (parsed is List) {
+                for (final entry in parsed) {
+                  if (entry is Map<String, dynamic>) {
+                    final goalId = entry['goalId'] as String?;
+                    final amountStr = entry['amount'] as String?;
+                    if (goalId == null || amountStr == null) continue;
+                    final amt =
+                        (double.tryParse(amountStr) ?? 0) * 100;
+                    if (amt.round() > 0) {
+                      await _db.into(_db.depositAllocations).insert(
+                            DepositAllocation(
+                              id: '${depositId}_${goalId}',
+                              depositId: depositId,
+                              goalId: goalId,
+                              amount: amt.round(),
+                              createdAt: date,
+                            ),
+                          );
+                    }
+                  }
+                }
+              }
+            } catch (_) {
+              // Malformed JSON allocations — skip but keep the deposit.
+            }
+          }
+        } else if (goalA.round() > 0 || goalB.round() > 0) {
+          // v1 CSV with legacy columns but no `allocations` column —
+          // backfill allocations so the new N-Goals UI sees them.
+          if (goalA.round() > 0) {
+            await _db.into(_db.depositAllocations).insert(
+                  DepositAllocation(
+                    id: '${depositId}_goal_a',
+                    depositId: depositId,
+                    goalId: 'goal_a',
+                    amount: goalA.round(),
+                    createdAt: date,
+                  ),
+                );
+          }
+          if (goalB.round() > 0) {
+            await _db.into(_db.depositAllocations).insert(
+                  DepositAllocation(
+                    id: '${depositId}_goal_b',
+                    depositId: depositId,
+                    goalId: 'goal_b',
+                    amount: goalB.round(),
+                    createdAt: date,
+                  ),
+                );
+          }
+        }
+
         importedCount++;
       }
     });
 
     return importedCount;
+  }
+
+  /// Returns the first index in [header] that matches any of [candidates].
+  /// Used to accept both v1 and v2 column names (e.g. `goal_a` vs
+  /// `goalA_amount`).
+  int _firstIndexOf(List<String> header, List<String> candidates) {
+    for (final c in candidates) {
+      final idx = header.indexOf(c);
+      if (idx != -1) return idx;
+    }
+    return -1;
   }
 
   /// Parse a single CSV line respecting quoted fields.

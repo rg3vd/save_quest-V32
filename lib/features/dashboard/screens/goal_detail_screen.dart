@@ -222,14 +222,14 @@ class GoalDetailScreen extends ConsumerWidget {
       error: (_, __) => const SizedBox.shrink(),
       data: (deposits) {
         final id = goal.id;
-        final filtered = deposits.where((d) => id == 'goal_a' ? d.goalAAmount > 0 : d.goalBAmount > 0).toList();
+        final filtered = deposits.where((d) => id == 'goal_a' ? (d.goalAAmount ?? 0) > 0 : (d.goalBAmount ?? 0) > 0).toList();
 
         String forecastText = AppLocalizations.get(locale, 'goal_forecast_need_more');
         if (filtered.isNotEmpty) {
           // Calculate average deposit per day (in kopecks)
           int totalGoalDeposits = 0;
           for (var dep in filtered) {
-            totalGoalDeposits += id == 'goal_a' ? dep.goalAAmount : dep.goalBAmount;
+            totalGoalDeposits += id == 'goal_a' ? (dep.goalAAmount ?? 0) : (dep.goalBAmount ?? 0);
           }
           final firstDate = filtered.last.createdAt;
           final daysRange = DateTime.now().difference(firstDate).inDays.clamp(1, 99999);
@@ -291,7 +291,7 @@ class GoalDetailScreen extends ConsumerWidget {
       loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
       error: (e, _) => Text('${AppLocalizations.get(locale, 'common_error')}: $e'),
       data: (deposits) {
-        final filtered = deposits.where((d) => id == 'goal_a' ? d.goalAAmount > 0 : d.goalBAmount > 0).toList();
+        final filtered = deposits.where((d) => id == 'goal_a' ? (d.goalAAmount ?? 0) > 0 : (d.goalBAmount ?? 0) > 0).toList();
 
         if (filtered.isEmpty) {
           return SurfaceCard(
@@ -315,7 +315,7 @@ class GoalDetailScreen extends ConsumerWidget {
           itemCount: filtered.length,
           itemBuilder: (context, index) {
             final dep = filtered[index];
-            final int amount = id == 'goal_a' ? dep.goalAAmount : dep.goalBAmount;
+            final int amount = id == 'goal_a' ? (dep.goalAAmount ?? 0) : (dep.goalBAmount ?? 0);
 
             // Check if deletable (editable within 24 hours of creation)
             final isDeletable = DateTime.now().difference(dep.createdAt).inHours < 24;

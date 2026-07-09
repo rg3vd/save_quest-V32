@@ -6,6 +6,10 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'core/navigation/app_router.dart';
 import 'core/providers/providers.dart';
 import 'core/providers/l10n.dart';
+import 'core/security/security_providers.dart';
+import 'core/security/stub_encryption_service.dart';
+import 'core/security/stub_secure_storage_service.dart';
+import 'core/security/stub_root_detection_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/sound_service.dart';
@@ -45,6 +49,13 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // ── Phase 5: Security initialization ──────────────────────────────
+  // Order matters:
+  //   1. Hive (non-sensitive settings only — API keys moved to secure storage)
+  //   2. Security services (encryption key, root detection)
+  //   3. Drift database (uses encryption key if available)
+  //   4. App services (notifications, sounds, etc.)
+
   // Initialize local Hive Key-Value store
   await Hive.initFlutter();
 
@@ -52,7 +63,22 @@ void main() async {
   final settingsBox = await Hive.openBox(SettingsService.boxName);
   final settingsService = SettingsService(settingsBox);
 
-  // Initialize Drift Database
+  // Initialize security services. In production, replace stubs with:
+  //   - SqlcipherEncryptionService()
+  //   - FlutterSecureStorageService()
+  //   - PlayIntegrityRootDetectionService() (Android)
+  //   - JailbreakDetectionService() (iOS)
+  //
+  // Stubs are used here so the app compiles without the platform-specific
+  // packages. Uncomment the production imports in pubspec.yaml and swap
+  // the implementations when ready.
+  final encryptionService = StubEncryptionService();
+  final secureStorageService = StubSecureStorageService();
+  final rootDetectionService = StubRootDetectionService();
+
+  // Initialize Drift Database.
+  // In production, pass encryptionService to the connect() function
+  // so the database opens with SQLCipher encryption.
   final database = AppDatabase();
 
   // Open notification storage box
@@ -70,6 +96,10 @@ void main() async {
       overrides: [
         databaseProvider.overrideWithValue(database),
         settingsServiceProvider.overrideWithValue(settingsService),
+        // Phase 5: security service overrides
+        encryptionServiceProvider.overrideWithValue(encryptionService),
+        secureStorageServiceProvider.overrideWithValue(secureStorageService),
+        rootDetectionServiceProvider.overrideWithValue(rootDetectionService),
       ],
       child: const PiggyVaultApp(),
     ),

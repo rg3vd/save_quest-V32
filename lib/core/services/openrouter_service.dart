@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/providers.dart';
+import '../network/secure_http_client.dart';
 
 /// AI Coach personality modes available to the user.
 enum CoachPersonality {
@@ -71,6 +72,10 @@ extension CoachPersonalityExt on CoachPersonality {
 
 /// Service to communicate with OpenRouter API (DeepSeek V4 Flash model).
 /// Falls back gracefully if API key is missing or request fails.
+///
+/// Phase 5: accepts an optional [http.Client] for certificate pinning.
+/// Callers should pass [SecureHttpClient] in production to validate
+/// the openrouter.ai certificate chain.
 class OpenRouterService {
   static const String _baseUrl = 'https://openrouter.ai/api/v1/chat/completions';
   static const String _model = 'deepseek/deepseek-chat-v3-5:free';
@@ -78,9 +83,24 @@ class OpenRouterService {
   final String apiKey;
   final CoachPersonality personality;
 
-  OpenRouterService({required this.apiKey, this.personality = CoachPersonality.hacker});
+  /// HTTP client used for outbound requests. Defaults to a plain
+  /// [http.Client]. In production, pass [SecureHttpClient] for
+  /// certificate pinning.
+  final http.Client _httpClient;
+
+  OpenRouterService({
+    required this.apiKey,
+    this.personality = CoachPersonality.hacker,
+    http.Client? httpClient,
+  }) : _httpClient = httpClient ?? http.Client();
 
   bool get isAvailable => apiKey.trim().isNotEmpty;
+
+  /// Releases the underlying HTTP client resources. Call when the
+  /// service is no longer needed (e.g. app shutdown).
+  void dispose() {
+    _httpClient.close();
+  }
 
   /// Generates a cyber-coach comment for a given transaction.
   /// Returns null if unavailable or request fails.
@@ -101,7 +121,7 @@ class OpenRouterService {
         'Дай мені пораду про заощадження у стилі $coachName.';
 
     try {
-      final response = await http
+      final response = await _httpClient
           .post(
             Uri.parse(_baseUrl),
             headers: {

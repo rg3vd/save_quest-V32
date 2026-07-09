@@ -247,7 +247,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: 8.0),
             DropdownButtonFormField<String>(
-              initialValue: settings.coachPersonality,
+              value: settings.coachPersonality,
               isExpanded: true,
               decoration: InputDecoration(
                 hintText: t('settings_ai_hint'),

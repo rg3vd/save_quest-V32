@@ -311,6 +311,43 @@ class AvoidedPurchases extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Batch 11 — Manual Price Wishlist + AI Forecast.
+///
+/// Tracks price observations for a goal across stores over time.
+/// Populated by user manually (no scraping). Used by
+/// [PriceForecastService] to predict price trends.
+///
+/// Privacy: only `storeName` and numeric `priceCents` are sent to
+/// OpenRouter for forecasting. No PII, no user identifiers.
+class PriceHistory extends Table {
+  /// UUID v4 primary key.
+  TextColumn get id => text()();
+
+  /// FK to [Goals.id]. The goal this price observation belongs to.
+  TextColumn get goalId => text()();
+
+  /// Observed price in minor units (kopecks).
+  IntColumn get priceCents => integer()();
+
+  /// Store name (e.g. 'Rozetka', 'Allo', 'Comfy'). Free-text.
+  TextColumn get storeName => text()();
+
+  /// Optional product URL (for user reference only; never scraped).
+  TextColumn get url => text().nullable()();
+
+  /// When the price was observed (user-entered, not auto-scraped).
+  DateTimeColumn get recordedAt => dateTime()();
+
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   Goals,
   Deposits,
@@ -327,7 +364,8 @@ class AvoidedPurchases extends Table {
   PenaltyHabits,
   JointGoals,
   JointGoalMembers,
-  AvoidedPurchases
+  AvoidedPurchases,
+  PriceHistory,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openConnection());
@@ -335,7 +373,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.connect(super.connection);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -728,6 +766,15 @@ class AppDatabase extends _$AppDatabase {
             await customStatement(
                 'ALTER TABLE user_profiles_new RENAME TO user_profiles');
           }
+          if (from < 11) {
+            // ===========================================================
+            // Batch 11 — Manual Price Wishlist + AI Forecast.
+            //
+            // New table `price_history` for tracking user-entered price
+            // observations per goal. No scraping — purely manual input.
+            // ===========================================================
+            await m.createTable(priceHistory);
+          }
         },
       );
 
@@ -985,5 +1032,33 @@ class AppDatabase extends _$AppDatabase {
     ),
     mode: InsertMode.insertOrReplace,
   );
+
+  // ==========================================
+  // PRICE HISTORY QUERIES (Batch 11)
+  // ==========================================
+
+  /// All price observations for a single goal, ordered oldest → newest.
+  /// Used by [PriceForecastService] for trend analysis.
+  Future<List<PriceHistoryData>> getPriceHistoryForGoal(String goalId) =>
+      (select(priceHistory)
+            ..where((t) => t.goalId.equals(goalId))
+            ..orderBy([(t) => OrderingTerm.asc(t.recordedAt)]))
+          .get();
+
+  /// Stream of price history for real-time UI updates.
+  Stream<List<PriceHistoryData>> watchPriceHistoryForGoal(String goalId) =>
+      (select(priceHistory)
+            ..where((t) => t.goalId.equals(goalId))
+            ..orderBy([(t) => OrderingTerm.asc(t.recordedAt)]))
+          .watch();
+
+  /// Insert a new price observation. Caller is responsible for
+  /// generating the UUID and populating sync fields.
+  Future<int> insertPriceHistory(PriceHistoryData entry) =>
+      into(priceHistory).insert(entry, mode: InsertMode.insertOrReplace);
+
+  /// Delete a price observation (e.g. user entered wrong price).
+  Future<int> deletePriceHistory(String id) =>
+      (delete(priceHistory)..where((t) => t.id.equals(id))).go();
 }
 

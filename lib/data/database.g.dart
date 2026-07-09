@@ -7610,6 +7610,531 @@ class AvoidedPurchasesCompanion extends UpdateCompanion<AvoidedPurchase> {
   }
 }
 
+class $PriceHistoryTable extends PriceHistory
+    with TableInfo<$PriceHistoryTable, PriceHistoryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PriceHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  @override
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+      'goal_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _priceCentsMeta =
+      const VerificationMeta('priceCents');
+  @override
+  late final GeneratedColumn<int> priceCents = GeneratedColumn<int>(
+      'price_cents', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _storeNameMeta =
+      const VerificationMeta('storeName');
+  @override
+  late final GeneratedColumn<String> storeName = GeneratedColumn<String>(
+      'store_name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+      'url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _recordedAtMeta =
+      const VerificationMeta('recordedAt');
+  @override
+  late final GeneratedColumn<DateTime> recordedAt = GeneratedColumn<DateTime>(
+      'recorded_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _isSyncedMeta =
+      const VerificationMeta('isSynced');
+  @override
+  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
+      'is_synced', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_synced" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _serverVersionMeta =
+      const VerificationMeta('serverVersion');
+  @override
+  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
+      'server_version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        goalId,
+        priceCents,
+        storeName,
+        url,
+        recordedAt,
+        createdAt,
+        updatedAt,
+        isSynced,
+        serverVersion
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'price_history';
+  @override
+  VerificationContext validateIntegrity(Insertable<PriceHistoryData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('goal_id')) {
+      context.handle(_goalIdMeta,
+          goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta));
+    } else if (isInserting) {
+      context.missing(_goalIdMeta);
+    }
+    if (data.containsKey('price_cents')) {
+      context.handle(
+          _priceCentsMeta,
+          priceCents.isAcceptableOrUnknown(
+              data['price_cents']!, _priceCentsMeta));
+    } else if (isInserting) {
+      context.missing(_priceCentsMeta);
+    }
+    if (data.containsKey('store_name')) {
+      context.handle(_storeNameMeta,
+          storeName.isAcceptableOrUnknown(data['store_name']!, _storeNameMeta));
+    } else if (isInserting) {
+      context.missing(_storeNameMeta);
+    }
+    if (data.containsKey('url')) {
+      context.handle(
+          _urlMeta, url.isAcceptableOrUnknown(data['url']!, _urlMeta));
+    }
+    if (data.containsKey('recorded_at')) {
+      context.handle(
+          _recordedAtMeta,
+          recordedAt.isAcceptableOrUnknown(
+              data['recorded_at']!, _recordedAtMeta));
+    } else if (isInserting) {
+      context.missing(_recordedAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    if (data.containsKey('is_synced')) {
+      context.handle(_isSyncedMeta,
+          isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta));
+    }
+    if (data.containsKey('server_version')) {
+      context.handle(
+          _serverVersionMeta,
+          serverVersion.isAcceptableOrUnknown(
+              data['server_version']!, _serverVersionMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PriceHistoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PriceHistoryData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      goalId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}goal_id'])!,
+      priceCents: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}price_cents'])!,
+      storeName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}store_name'])!,
+      url: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}url']),
+      recordedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}recorded_at'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at']),
+      isSynced: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_synced'])!,
+      serverVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}server_version'])!,
+    );
+  }
+
+  @override
+  $PriceHistoryTable createAlias(String alias) {
+    return $PriceHistoryTable(attachedDatabase, alias);
+  }
+}
+
+class PriceHistoryData extends DataClass
+    implements Insertable<PriceHistoryData> {
+  /// UUID v4 primary key.
+  final String id;
+
+  /// FK to [Goals.id]. The goal this price observation belongs to.
+  final String goalId;
+
+  /// Observed price in minor units (kopecks).
+  final int priceCents;
+
+  /// Store name (e.g. 'Rozetka', 'Allo', 'Comfy'). Free-text.
+  final String storeName;
+
+  /// Optional product URL (for user reference only; never scraped).
+  final String? url;
+
+  /// When the price was observed (user-entered, not auto-scraped).
+  final DateTime recordedAt;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final bool isSynced;
+  final int serverVersion;
+  const PriceHistoryData(
+      {required this.id,
+      required this.goalId,
+      required this.priceCents,
+      required this.storeName,
+      this.url,
+      required this.recordedAt,
+      required this.createdAt,
+      this.updatedAt,
+      required this.isSynced,
+      required this.serverVersion});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['goal_id'] = Variable<String>(goalId);
+    map['price_cents'] = Variable<int>(priceCents);
+    map['store_name'] = Variable<String>(storeName);
+    if (!nullToAbsent || url != null) {
+      map['url'] = Variable<String>(url);
+    }
+    map['recorded_at'] = Variable<DateTime>(recordedAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['is_synced'] = Variable<bool>(isSynced);
+    map['server_version'] = Variable<int>(serverVersion);
+    return map;
+  }
+
+  PriceHistoryCompanion toCompanion(bool nullToAbsent) {
+    return PriceHistoryCompanion(
+      id: Value(id),
+      goalId: Value(goalId),
+      priceCents: Value(priceCents),
+      storeName: Value(storeName),
+      url: url == null && nullToAbsent ? const Value.absent() : Value(url),
+      recordedAt: Value(recordedAt),
+      createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      isSynced: Value(isSynced),
+      serverVersion: Value(serverVersion),
+    );
+  }
+
+  factory PriceHistoryData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PriceHistoryData(
+      id: serializer.fromJson<String>(json['id']),
+      goalId: serializer.fromJson<String>(json['goalId']),
+      priceCents: serializer.fromJson<int>(json['priceCents']),
+      storeName: serializer.fromJson<String>(json['storeName']),
+      url: serializer.fromJson<String?>(json['url']),
+      recordedAt: serializer.fromJson<DateTime>(json['recordedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      isSynced: serializer.fromJson<bool>(json['isSynced']),
+      serverVersion: serializer.fromJson<int>(json['serverVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'goalId': serializer.toJson<String>(goalId),
+      'priceCents': serializer.toJson<int>(priceCents),
+      'storeName': serializer.toJson<String>(storeName),
+      'url': serializer.toJson<String?>(url),
+      'recordedAt': serializer.toJson<DateTime>(recordedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'isSynced': serializer.toJson<bool>(isSynced),
+      'serverVersion': serializer.toJson<int>(serverVersion),
+    };
+  }
+
+  PriceHistoryData copyWith(
+          {String? id,
+          String? goalId,
+          int? priceCents,
+          String? storeName,
+          Value<String?> url = const Value.absent(),
+          DateTime? recordedAt,
+          DateTime? createdAt,
+          Value<DateTime?> updatedAt = const Value.absent(),
+          bool? isSynced,
+          int? serverVersion}) =>
+      PriceHistoryData(
+        id: id ?? this.id,
+        goalId: goalId ?? this.goalId,
+        priceCents: priceCents ?? this.priceCents,
+        storeName: storeName ?? this.storeName,
+        url: url.present ? url.value : this.url,
+        recordedAt: recordedAt ?? this.recordedAt,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+        isSynced: isSynced ?? this.isSynced,
+        serverVersion: serverVersion ?? this.serverVersion,
+      );
+  PriceHistoryData copyWithCompanion(PriceHistoryCompanion data) {
+    return PriceHistoryData(
+      id: data.id.present ? data.id.value : this.id,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      priceCents:
+          data.priceCents.present ? data.priceCents.value : this.priceCents,
+      storeName: data.storeName.present ? data.storeName.value : this.storeName,
+      url: data.url.present ? data.url.value : this.url,
+      recordedAt:
+          data.recordedAt.present ? data.recordedAt.value : this.recordedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
+      serverVersion: data.serverVersion.present
+          ? data.serverVersion.value
+          : this.serverVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceHistoryData(')
+          ..write('id: $id, ')
+          ..write('goalId: $goalId, ')
+          ..write('priceCents: $priceCents, ')
+          ..write('storeName: $storeName, ')
+          ..write('url: $url, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('serverVersion: $serverVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, goalId, priceCents, storeName, url,
+      recordedAt, createdAt, updatedAt, isSynced, serverVersion);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PriceHistoryData &&
+          other.id == this.id &&
+          other.goalId == this.goalId &&
+          other.priceCents == this.priceCents &&
+          other.storeName == this.storeName &&
+          other.url == this.url &&
+          other.recordedAt == this.recordedAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isSynced == this.isSynced &&
+          other.serverVersion == this.serverVersion);
+}
+
+class PriceHistoryCompanion extends UpdateCompanion<PriceHistoryData> {
+  final Value<String> id;
+  final Value<String> goalId;
+  final Value<int> priceCents;
+  final Value<String> storeName;
+  final Value<String?> url;
+  final Value<DateTime> recordedAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<bool> isSynced;
+  final Value<int> serverVersion;
+  final Value<int> rowid;
+  const PriceHistoryCompanion({
+    this.id = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.priceCents = const Value.absent(),
+    this.storeName = const Value.absent(),
+    this.url = const Value.absent(),
+    this.recordedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PriceHistoryCompanion.insert({
+    required String id,
+    required String goalId,
+    required int priceCents,
+    required String storeName,
+    this.url = const Value.absent(),
+    required DateTime recordedAt,
+    required DateTime createdAt,
+    this.updatedAt = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        goalId = Value(goalId),
+        priceCents = Value(priceCents),
+        storeName = Value(storeName),
+        recordedAt = Value(recordedAt),
+        createdAt = Value(createdAt);
+  static Insertable<PriceHistoryData> custom({
+    Expression<String>? id,
+    Expression<String>? goalId,
+    Expression<int>? priceCents,
+    Expression<String>? storeName,
+    Expression<String>? url,
+    Expression<DateTime>? recordedAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? isSynced,
+    Expression<int>? serverVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (goalId != null) 'goal_id': goalId,
+      if (priceCents != null) 'price_cents': priceCents,
+      if (storeName != null) 'store_name': storeName,
+      if (url != null) 'url': url,
+      if (recordedAt != null) 'recorded_at': recordedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isSynced != null) 'is_synced': isSynced,
+      if (serverVersion != null) 'server_version': serverVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PriceHistoryCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? goalId,
+      Value<int>? priceCents,
+      Value<String>? storeName,
+      Value<String?>? url,
+      Value<DateTime>? recordedAt,
+      Value<DateTime>? createdAt,
+      Value<DateTime?>? updatedAt,
+      Value<bool>? isSynced,
+      Value<int>? serverVersion,
+      Value<int>? rowid}) {
+    return PriceHistoryCompanion(
+      id: id ?? this.id,
+      goalId: goalId ?? this.goalId,
+      priceCents: priceCents ?? this.priceCents,
+      storeName: storeName ?? this.storeName,
+      url: url ?? this.url,
+      recordedAt: recordedAt ?? this.recordedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isSynced: isSynced ?? this.isSynced,
+      serverVersion: serverVersion ?? this.serverVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (priceCents.present) {
+      map['price_cents'] = Variable<int>(priceCents.value);
+    }
+    if (storeName.present) {
+      map['store_name'] = Variable<String>(storeName.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (recordedAt.present) {
+      map['recorded_at'] = Variable<DateTime>(recordedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (isSynced.present) {
+      map['is_synced'] = Variable<bool>(isSynced.value);
+    }
+    if (serverVersion.present) {
+      map['server_version'] = Variable<int>(serverVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceHistoryCompanion(')
+          ..write('id: $id, ')
+          ..write('goalId: $goalId, ')
+          ..write('priceCents: $priceCents, ')
+          ..write('storeName: $storeName, ')
+          ..write('url: $url, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7634,6 +8159,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $JointGoalMembersTable(this);
   late final $AvoidedPurchasesTable avoidedPurchases =
       $AvoidedPurchasesTable(this);
+  late final $PriceHistoryTable priceHistory = $PriceHistoryTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7654,7 +8180,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         penaltyHabits,
         jointGoals,
         jointGoalMembers,
-        avoidedPurchases
+        avoidedPurchases,
+        priceHistory
       ];
 }
 
@@ -11339,6 +11866,255 @@ typedef $$AvoidedPurchasesTableProcessedTableManager = ProcessedTableManager<
     ),
     AvoidedPurchase,
     PrefetchHooks Function()>;
+typedef $$PriceHistoryTableCreateCompanionBuilder = PriceHistoryCompanion
+    Function({
+  required String id,
+  required String goalId,
+  required int priceCents,
+  required String storeName,
+  Value<String?> url,
+  required DateTime recordedAt,
+  required DateTime createdAt,
+  Value<DateTime?> updatedAt,
+  Value<bool> isSynced,
+  Value<int> serverVersion,
+  Value<int> rowid,
+});
+typedef $$PriceHistoryTableUpdateCompanionBuilder = PriceHistoryCompanion
+    Function({
+  Value<String> id,
+  Value<String> goalId,
+  Value<int> priceCents,
+  Value<String> storeName,
+  Value<String?> url,
+  Value<DateTime> recordedAt,
+  Value<DateTime> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<bool> isSynced,
+  Value<int> serverVersion,
+  Value<int> rowid,
+});
+
+class $$PriceHistoryTableFilterComposer
+    extends Composer<_$AppDatabase, $PriceHistoryTable> {
+  $$PriceHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get goalId => $composableBuilder(
+      column: $table.goalId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get priceCents => $composableBuilder(
+      column: $table.priceCents, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get storeName => $composableBuilder(
+      column: $table.storeName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get url => $composableBuilder(
+      column: $table.url, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get recordedAt => $composableBuilder(
+      column: $table.recordedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isSynced => $composableBuilder(
+      column: $table.isSynced, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverVersion => $composableBuilder(
+      column: $table.serverVersion, builder: (column) => ColumnFilters(column));
+}
+
+class $$PriceHistoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $PriceHistoryTable> {
+  $$PriceHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get goalId => $composableBuilder(
+      column: $table.goalId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get priceCents => $composableBuilder(
+      column: $table.priceCents, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get storeName => $composableBuilder(
+      column: $table.storeName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get url => $composableBuilder(
+      column: $table.url, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get recordedAt => $composableBuilder(
+      column: $table.recordedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isSynced => $composableBuilder(
+      column: $table.isSynced, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverVersion => $composableBuilder(
+      column: $table.serverVersion,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$PriceHistoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PriceHistoryTable> {
+  $$PriceHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get goalId =>
+      $composableBuilder(column: $table.goalId, builder: (column) => column);
+
+  GeneratedColumn<int> get priceCents => $composableBuilder(
+      column: $table.priceCents, builder: (column) => column);
+
+  GeneratedColumn<String> get storeName =>
+      $composableBuilder(column: $table.storeName, builder: (column) => column);
+
+  GeneratedColumn<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get recordedAt => $composableBuilder(
+      column: $table.recordedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSynced =>
+      $composableBuilder(column: $table.isSynced, builder: (column) => column);
+
+  GeneratedColumn<int> get serverVersion => $composableBuilder(
+      column: $table.serverVersion, builder: (column) => column);
+}
+
+class $$PriceHistoryTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $PriceHistoryTable,
+    PriceHistoryData,
+    $$PriceHistoryTableFilterComposer,
+    $$PriceHistoryTableOrderingComposer,
+    $$PriceHistoryTableAnnotationComposer,
+    $$PriceHistoryTableCreateCompanionBuilder,
+    $$PriceHistoryTableUpdateCompanionBuilder,
+    (
+      PriceHistoryData,
+      BaseReferences<_$AppDatabase, $PriceHistoryTable, PriceHistoryData>
+    ),
+    PriceHistoryData,
+    PrefetchHooks Function()> {
+  $$PriceHistoryTableTableManager(_$AppDatabase db, $PriceHistoryTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PriceHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PriceHistoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PriceHistoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> goalId = const Value.absent(),
+            Value<int> priceCents = const Value.absent(),
+            Value<String> storeName = const Value.absent(),
+            Value<String?> url = const Value.absent(),
+            Value<DateTime> recordedAt = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime?> updatedAt = const Value.absent(),
+            Value<bool> isSynced = const Value.absent(),
+            Value<int> serverVersion = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PriceHistoryCompanion(
+            id: id,
+            goalId: goalId,
+            priceCents: priceCents,
+            storeName: storeName,
+            url: url,
+            recordedAt: recordedAt,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            isSynced: isSynced,
+            serverVersion: serverVersion,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String goalId,
+            required int priceCents,
+            required String storeName,
+            Value<String?> url = const Value.absent(),
+            required DateTime recordedAt,
+            required DateTime createdAt,
+            Value<DateTime?> updatedAt = const Value.absent(),
+            Value<bool> isSynced = const Value.absent(),
+            Value<int> serverVersion = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PriceHistoryCompanion.insert(
+            id: id,
+            goalId: goalId,
+            priceCents: priceCents,
+            storeName: storeName,
+            url: url,
+            recordedAt: recordedAt,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            isSynced: isSynced,
+            serverVersion: serverVersion,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$PriceHistoryTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $PriceHistoryTable,
+    PriceHistoryData,
+    $$PriceHistoryTableFilterComposer,
+    $$PriceHistoryTableOrderingComposer,
+    $$PriceHistoryTableAnnotationComposer,
+    $$PriceHistoryTableCreateCompanionBuilder,
+    $$PriceHistoryTableUpdateCompanionBuilder,
+    (
+      PriceHistoryData,
+      BaseReferences<_$AppDatabase, $PriceHistoryTable, PriceHistoryData>
+    ),
+    PriceHistoryData,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11374,4 +12150,6 @@ class $AppDatabaseManager {
       $$JointGoalMembersTableTableManager(_db, _db.jointGoalMembers);
   $$AvoidedPurchasesTableTableManager get avoidedPurchases =>
       $$AvoidedPurchasesTableTableManager(_db, _db.avoidedPurchases);
+  $$PriceHistoryTableTableManager get priceHistory =>
+      $$PriceHistoryTableTableManager(_db, _db.priceHistory);
 }

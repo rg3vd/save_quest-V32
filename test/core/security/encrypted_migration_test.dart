@@ -23,12 +23,12 @@ import 'package:piggyvault/data/database.dart';
 
 void main() {
   group('Phase 5 — Migration on (stub) encrypted DB', () {
-    test('schema v10 is the latest after open', () async {
+    test('schema v11 is the latest after open', () async {
       final db = AppDatabase.connect(NativeDatabase.memory());
       addTearDown(() => db.close());
 
-      // After opening, the schema version must be 10 (Phase 3).
-      expect(db.schemaVersion, 10);
+      // After opening, the schema version must be 11 (Batch 11).
+      expect(db.schemaVersion, 11);
     });
 
     test('sync fields are present on all tables', () async {

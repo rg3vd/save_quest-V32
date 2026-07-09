@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
@@ -48,6 +49,7 @@ class _SetupFinishScreenState extends ConsumerState<SetupFinishScreen> {
 
       // Save initial Goal A and Goal B
       // Targets are stored in kopecks (minor units).
+      final now = DateTime.now();
       await db.insertGoal(
         Goal(
           id: 'goal_a',
@@ -56,7 +58,10 @@ class _SetupFinishScreenState extends ConsumerState<SetupFinishScreen> {
           currentAmount: 0,
           currency: goalACurrency,
           accentColor: '#6366F1',
-          createdAt: DateTime.now(),
+          createdAt: now,
+          updatedAt: now,
+          isSynced: false,
+          serverVersion: 0,
         ),
       );
 
@@ -68,14 +73,18 @@ class _SetupFinishScreenState extends ConsumerState<SetupFinishScreen> {
           currentAmount: 0,
           currency: goalBCurrency,
           accentColor: '#10B981',
-          createdAt: DateTime.now(),
+          createdAt: now,
+          updatedAt: now,
+          isSynced: false,
+          serverVersion: 0,
         ),
       );
 
       // Initialize Profile record
+      // Phase 3: id is now a UUID (text), not integer 1.
       await db.insertUserProfile(
         UserProfile(
-          id: 1,
+          id: const Uuid().v4(),
           xp: 0,
           level: 1,
           streakCount: 0,
@@ -92,6 +101,10 @@ class _SetupFinishScreenState extends ConsumerState<SetupFinishScreen> {
           lastBonusClaimDate: null,
           bonusStreak: 0,
           crystalsBalance: 0,
+          createdAt: now,
+          updatedAt: now,
+          isSynced: false,
+          serverVersion: 0,
         ),
       );
 

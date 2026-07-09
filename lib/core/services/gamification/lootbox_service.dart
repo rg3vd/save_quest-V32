@@ -44,6 +44,11 @@ class LootboxService {
         rarity: 'rare',
         isOpened: false,
         earnedAt: earnedAt,
+        // Phase 3 — sync fields for new records.
+        createdAt: earnedAt,
+        updatedAt: earnedAt,
+        isSynced: false,
+        serverVersion: 0,
       ));
     } else if (roll < _commonThreshold) {
       return LootboxDropResult(Lootbox(
@@ -51,6 +56,11 @@ class LootboxService {
         rarity: 'common',
         isOpened: false,
         earnedAt: earnedAt,
+        // Phase 3 — sync fields for new records.
+        createdAt: earnedAt,
+        updatedAt: earnedAt,
+        isSynced: false,
+        serverVersion: 0,
       ));
     }
     return const LootboxDropResult(null);

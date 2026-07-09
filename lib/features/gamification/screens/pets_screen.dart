@@ -116,12 +116,17 @@ class PetsScreen extends ConsumerWidget {
   Future<void> _adoptPet(
       BuildContext context, WidgetRef ref, String type) async {
     final db = ref.read(databaseProvider);
+    final now = DateTime.now();
     await db.into(db.pets).insert(
           Pet(
             id: const Uuid().v4(),
             petType: type,
             happinessLevel: 100,
-            lastFedAt: DateTime.now(),
+            lastFedAt: now,
+            createdAt: now,
+            updatedAt: now,
+            isSynced: false,
+            serverVersion: 0,
           ),
         );
     // ignore: unused_result

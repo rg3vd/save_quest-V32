@@ -131,8 +131,10 @@ class DailyBonusNotifier extends StateNotifier<AsyncValue<DailyBonusState>> {
       if (profile == null) return;
 
       int newStreak = currentState.currentBonusStreak + 1;
-      
-      await (db.update(db.userProfiles)..where((t) => t.id.equals(1))).write(UserProfilesCompanion(
+
+      // Phase 3: UserProfiles.id is now a UUID (text), so we filter
+      // by the loaded profile's id instead of the legacy hardcoded 1.
+      await (db.update(db.userProfiles)..where((t) => t.id.equals(profile.id))).write(UserProfilesCompanion(
           lastBonusClaimDate: Value(DateTime.now()),
           bonusStreak: Value(newStreak),
           crystalsBalance: Value(profile.crystalsBalance + currentState.bonusAmountForToday),

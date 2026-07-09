@@ -57,6 +57,10 @@ class GoalDetailScreen extends ConsumerWidget {
                 currency: 'UAH',
                 accentColor: isA ? '#00E5FF' : '#FF007F',
                 createdAt: DateTime.now(),
+                // Phase 3 — sync fields for fallback goal.
+                updatedAt: DateTime.now(),
+                isSynced: false,
+                serverVersion: 0,
               ),
             );
 

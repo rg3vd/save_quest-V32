@@ -174,6 +174,10 @@ class DepositService implements IDepositService {
       note: note,
       createdAt: now,
       isDeleted: false,
+      // Phase 3 — sync fields for new records.
+      updatedAt: now,
+      isSynced: false,
+      serverVersion: 0,
     );
 
     // Build the allocation rows to insert alongside the deposit.
@@ -184,6 +188,10 @@ class DepositService implements IDepositService {
               goalId: a.goalId,
               amount: a.amountInCents,
               createdAt: now,
+              // Phase 3 — sync fields for new records.
+              updatedAt: now,
+              isSynced: false,
+              serverVersion: 0,
             ))
         .toList();
 
@@ -223,7 +231,7 @@ class DepositService implements IDepositService {
       // 2. Load or create user profile
       var profile = await _db.getUserProfile();
       profile ??= UserProfile(
-        id: 1,
+        id: _uuid.v4(),
         xp: 0,
         level: 1,
         streakCount: 0,
@@ -240,6 +248,10 @@ class DepositService implements IDepositService {
         lastBonusClaimDate: null,
         bonusStreak: 0,
         crystalsBalance: 0,
+        createdAt: now,
+        updatedAt: now,
+        isSynced: false,
+        serverVersion: 0,
       );
 
       // 3. Load unlocked skills for bonus application
@@ -387,6 +399,10 @@ class DepositService implements IDepositService {
         lastBonusClaimDate: profile.lastBonusClaimDate,
         bonusStreak: profile.bonusStreak,
         crystalsBalance: profile.crystalsBalance,
+        createdAt: profile.createdAt,
+        updatedAt: now,
+        isSynced: false, // locally modified, needs re-push
+        serverVersion: profile.serverVersion,
       );
       await _db.insertUserProfile(updatedProfile);
     }); // end transaction

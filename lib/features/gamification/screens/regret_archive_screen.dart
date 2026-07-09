@@ -188,12 +188,16 @@ class RegretArchiveScreen extends ConsumerWidget {
               final amount = double.tryParse(amountController.text) ?? 0.0;
               if (title.isNotEmpty && amount > 0) {
                 final db = ref.read(databaseProvider);
+                final now = DateTime.now();
                 await db.into(db.avoidedPurchases).insert(
                   AvoidedPurchase(
                     id: const Uuid().v4(),
                     title: title,
                     amount: displayToCents(amount),
-                    createdAt: DateTime.now(),
+                    createdAt: now,
+                    updatedAt: now,
+                    isSynced: false,
+                    serverVersion: 0,
                   ),
                 );
                 if (context.mounted) Navigator.pop(context);

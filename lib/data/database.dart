@@ -18,6 +18,11 @@ class Goals extends Table {
   TextColumn get accentColor => text()();
   DateTimeColumn get createdAt => dateTime()();
 
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -41,6 +46,11 @@ class Deposits extends Table {
   TextColumn get note => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -71,12 +81,20 @@ class DepositAllocations extends Table {
   IntColumn get amount => integer()();
   DateTimeColumn get createdAt => dateTime()();
 
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
 class UserProfiles extends Table {
-  IntColumn get id => integer().withDefault(const Constant(1))();
+  /// Phase 3 — PK converted from `integer (default 1)` to `text` (UUID v4).
+  /// Singleton convention is enforced by app code (always read first row);
+  /// schema allows multiple rows for forward-compat with multi-account.
+  TextColumn get id => text()();
   IntColumn get xp => integer().withDefault(const Constant(0))();
   IntColumn get level => integer().withDefault(const Constant(1))();
   IntColumn get streakCount => integer().withDefault(const Constant(0))();
@@ -95,6 +113,12 @@ class UserProfiles extends Table {
   IntColumn get bonusStreak => integer().withDefault(const Constant(0))();
   IntColumn get crystalsBalance => integer().withDefault(const Constant(0))();
 
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -103,6 +127,12 @@ class UnlockedAchievements extends Table {
   TextColumn get id => text()();
   DateTimeColumn get unlockedAt => dateTime()();
 
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -110,6 +140,12 @@ class UnlockedAchievements extends Table {
 class UnlockedSkills extends Table {
   TextColumn get id => text()();
   DateTimeColumn get unlockedAt => dateTime()();
+
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -121,6 +157,12 @@ class Lootboxes extends Table {
   BoolColumn get isOpened => boolean().withDefault(const Constant(false))();
   DateTimeColumn get earnedAt => dateTime()();
 
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -131,6 +173,12 @@ class Pets extends Table {
   IntColumn get happinessLevel => integer().withDefault(const Constant(100))();
   DateTimeColumn get lastFedAt => dateTime()();
 
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -139,6 +187,12 @@ class Squads extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   IntColumn get totalXp => integer().withDefault(const Constant(0))();
+
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -151,6 +205,12 @@ class SideQuests extends Table {
   BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
   DateTimeColumn get expiresAt => dateTime()();
 
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -159,6 +219,12 @@ class TransactionTags extends Table {
   TextColumn get id => text()();
   TextColumn get depositId => text()();
   TextColumn get tag => text()();
+
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -170,6 +236,12 @@ class VoiceLogs extends Table {
   TextColumn get filePath => text()();
   DateTimeColumn get recordedAt => dateTime()();
 
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -178,6 +250,12 @@ class PenaltyHabits extends Table {
   TextColumn get id => text()();
   TextColumn get habitName => text()();
   IntColumn get penaltyAmount => integer()();
+
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -191,6 +269,11 @@ class JointGoals extends Table {
   DateTimeColumn get deadline => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -203,6 +286,12 @@ class JointGoalMembers extends Table {
   IntColumn get avatarIndex => integer().withDefault(const Constant(0))();
   BoolColumn get isCurrentUser => boolean().withDefault(const Constant(false))();
 
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -212,6 +301,11 @@ class AvoidedPurchases extends Table {
   TextColumn get title => text()();
   IntColumn get amount => integer()(); // minor units
   DateTimeColumn get createdAt => dateTime()();
+
+  // ── Phase 3: Cloud Sync fields ───────────────────────────────────
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -241,7 +335,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.connect(super.connection);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -398,6 +492,241 @@ class AppDatabase extends _$AppDatabase {
             ''');
             await customStatement('DROP TABLE deposits');
             await customStatement('ALTER TABLE deposits_new RENAME TO deposits');
+          }
+          if (from < 10) {
+            // ===========================================================
+            // Phase 3 — Cloud Sync Preparation.
+            //
+            // 1. Add `updated_at`, `is_synced`, `server_version` columns
+            //    to ALL tables (cheap ALTER TABLE ADD COLUMN).
+            // 2. Add `created_at` column to tables that don't have one
+            //    (UserProfiles, UnlockedAchievements, UnlockedSkills,
+            //    Lootboxes, Pets, Squads, SideQuests, TransactionTags,
+            //    VoiceLogs, PenaltyHabits, JointGoalMembers).
+            // 3. Backfill `created_at` from semantically-equivalent
+            //    timestamp columns where available; otherwise default
+            //    to DateTime.now() (current migration timestamp).
+            // 4. Rebuild `user_profiles` to convert PK from
+            //    `INTEGER DEFAULT 1` to `TEXT` (UUID v4). No FK
+            //    references exist (verified via grep), so no cascade
+            //    updates needed.
+            // ===========================================================
+
+            // (1a) Add sync columns to tables WITH existing created_at:
+            //      Goals, Deposits, DepositAllocations, JointGoals,
+            //      AvoidedPurchases.
+            await m.addColumn(goals, goals.updatedAt);
+            await m.addColumn(goals, goals.isSynced);
+            await m.addColumn(goals, goals.serverVersion);
+
+            await m.addColumn(deposits, deposits.updatedAt);
+            await m.addColumn(deposits, deposits.isSynced);
+            await m.addColumn(deposits, deposits.serverVersion);
+
+            await m.addColumn(depositAllocations, depositAllocations.updatedAt);
+            await m.addColumn(depositAllocations, depositAllocations.isSynced);
+            await m.addColumn(depositAllocations, depositAllocations.serverVersion);
+
+            await m.addColumn(jointGoals, jointGoals.updatedAt);
+            await m.addColumn(jointGoals, jointGoals.isSynced);
+            await m.addColumn(jointGoals, jointGoals.serverVersion);
+
+            await m.addColumn(avoidedPurchases, avoidedPurchases.updatedAt);
+            await m.addColumn(avoidedPurchases, avoidedPurchases.isSynced);
+            await m.addColumn(avoidedPurchases, avoidedPurchases.serverVersion);
+
+            // (1b) Add sync columns (including created_at) to tables
+            //      WITHOUT existing created_at.
+            await m.addColumn(unlockedAchievements, unlockedAchievements.createdAt);
+            await m.addColumn(unlockedAchievements, unlockedAchievements.updatedAt);
+            await m.addColumn(unlockedAchievements, unlockedAchievements.isSynced);
+            await m.addColumn(unlockedAchievements, unlockedAchievements.serverVersion);
+
+            await m.addColumn(unlockedSkills, unlockedSkills.createdAt);
+            await m.addColumn(unlockedSkills, unlockedSkills.updatedAt);
+            await m.addColumn(unlockedSkills, unlockedSkills.isSynced);
+            await m.addColumn(unlockedSkills, unlockedSkills.serverVersion);
+
+            await m.addColumn(lootboxes, lootboxes.createdAt);
+            await m.addColumn(lootboxes, lootboxes.updatedAt);
+            await m.addColumn(lootboxes, lootboxes.isSynced);
+            await m.addColumn(lootboxes, lootboxes.serverVersion);
+
+            await m.addColumn(pets, pets.createdAt);
+            await m.addColumn(pets, pets.updatedAt);
+            await m.addColumn(pets, pets.isSynced);
+            await m.addColumn(pets, pets.serverVersion);
+
+            await m.addColumn(squads, squads.createdAt);
+            await m.addColumn(squads, squads.updatedAt);
+            await m.addColumn(squads, squads.isSynced);
+            await m.addColumn(squads, squads.serverVersion);
+
+            await m.addColumn(sideQuests, sideQuests.createdAt);
+            await m.addColumn(sideQuests, sideQuests.updatedAt);
+            await m.addColumn(sideQuests, sideQuests.isSynced);
+            await m.addColumn(sideQuests, sideQuests.serverVersion);
+
+            await m.addColumn(transactionTags, transactionTags.createdAt);
+            await m.addColumn(transactionTags, transactionTags.updatedAt);
+            await m.addColumn(transactionTags, transactionTags.isSynced);
+            await m.addColumn(transactionTags, transactionTags.serverVersion);
+
+            await m.addColumn(voiceLogs, voiceLogs.createdAt);
+            await m.addColumn(voiceLogs, voiceLogs.updatedAt);
+            await m.addColumn(voiceLogs, voiceLogs.isSynced);
+            await m.addColumn(voiceLogs, voiceLogs.serverVersion);
+
+            await m.addColumn(penaltyHabits, penaltyHabits.createdAt);
+            await m.addColumn(penaltyHabits, penaltyHabits.updatedAt);
+            await m.addColumn(penaltyHabits, penaltyHabits.isSynced);
+            await m.addColumn(penaltyHabits, penaltyHabits.serverVersion);
+
+            await m.addColumn(jointGoalMembers, jointGoalMembers.createdAt);
+            await m.addColumn(jointGoalMembers, jointGoalMembers.updatedAt);
+            await m.addColumn(jointGoalMembers, jointGoalMembers.isSynced);
+            await m.addColumn(jointGoalMembers, jointGoalMembers.serverVersion);
+
+            // (2) Backfill `created_at` from semantically-equivalent
+            //    timestamp columns where available. SQLite's
+            //    `strftime('%s', 'now')` gives Unix epoch seconds; we
+            //    multiply by 1000 to get milliseconds (Drift's default
+            //    integer storage for DateTime).
+            await customStatement('''
+              UPDATE unlocked_achievements
+                SET created_at = unlocked_at
+                WHERE created_at IS NULL
+            ''');
+            await customStatement('''
+              UPDATE unlocked_skills
+                SET created_at = unlocked_at
+                WHERE created_at IS NULL
+            ''');
+            await customStatement('''
+              UPDATE lootboxes
+                SET created_at = earned_at
+                WHERE created_at IS NULL
+            ''');
+            await customStatement('''
+              UPDATE pets
+                SET created_at = last_fed_at
+                WHERE created_at IS NULL
+            ''');
+            await customStatement('''
+              UPDATE voice_logs
+                SET created_at = recorded_at
+                WHERE created_at IS NULL
+            ''');
+            await customStatement('''
+              UPDATE side_quests
+                SET created_at = expires_at
+                WHERE created_at IS NULL
+            ''');
+            // Tables with no timestamp equivalent: default to now.
+            await customStatement('''
+              UPDATE squads
+                SET created_at = CAST(strftime('%s', 'now') AS INTEGER) * 1000
+                WHERE created_at IS NULL
+            ''');
+            await customStatement('''
+              UPDATE transaction_tags
+                SET created_at = CAST(strftime('%s', 'now') AS INTEGER) * 1000
+                WHERE created_at IS NULL
+            ''');
+            await customStatement('''
+              UPDATE penalty_habits
+                SET created_at = CAST(strftime('%s', 'now') AS INTEGER) * 1000
+                WHERE created_at IS NULL
+            ''');
+            await customStatement('''
+              UPDATE joint_goal_members
+                SET created_at = CAST(strftime('%s', 'now') AS INTEGER) * 1000
+                WHERE created_at IS NULL
+            ''');
+
+            // (3) Rebuild user_profiles to convert PK from INTEGER to TEXT (UUID).
+            //    No FK references exist, so no cascade updates needed.
+            //    We generate a UUID v4 string in SQL using randomblob().
+            //    Format: 8-4-4-4-12 hex chars (standard UUID v4 layout).
+            //
+            //    SQLite's `lower(hex(randomblob(16)))` produces 32 hex
+            //    chars. We slice it into the canonical 8-4-4-4-12 form
+            //    and set the version (4) and variant (8/9/a/b) bits.
+            await customStatement('''
+              CREATE TABLE user_profiles_new (
+                id TEXT NOT NULL PRIMARY KEY,
+                xp INTEGER NOT NULL DEFAULT 0,
+                level INTEGER NOT NULL DEFAULT 1,
+                streak_count INTEGER NOT NULL DEFAULT 0,
+                max_streak INTEGER NOT NULL DEFAULT 0,
+                freeze_tokens INTEGER NOT NULL DEFAULT 0,
+                last_deposit_date INTEGER,
+                skill_points INTEGER NOT NULL DEFAULT 0,
+                player_class TEXT,
+                current_theme TEXT NOT NULL DEFAULT 'default',
+                avatar_config TEXT,
+                penalty_balance INTEGER NOT NULL DEFAULT 0,
+                hacker_xp INTEGER NOT NULL DEFAULT 0,
+                magnate_xp INTEGER NOT NULL DEFAULT 0,
+                resilience_xp INTEGER NOT NULL DEFAULT 0,
+                last_bonus_claim_date INTEGER,
+                bonus_streak INTEGER NOT NULL DEFAULT 0,
+                crystals_balance INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER,
+                updated_at INTEGER,
+                is_synced INTEGER NOT NULL DEFAULT 0
+                  CHECK (is_synced IN (0, 1)),
+                server_version INTEGER NOT NULL DEFAULT 0
+              )
+            ''');
+
+            // Generate UUID v4 string and copy all existing rows.
+            // We use a SQL expression that builds the canonical
+            // 8-4-4-4-12 format from randomblob().
+            //
+            // lower(hex(randomblob(16))) → 32 hex chars
+            // substr(..., 1, 8)   → first 8 chars
+            // substr(..., 9, 4)   → next 4 chars
+            // '4' || substr(..., 14, 3) → version 4 + next 3 chars
+            // substr('89ab', (abs(random()) % 4) + 1, 1) || substr(..., 19, 3) → variant + next 3 chars
+            // substr(..., 22, 12) → last 12 chars
+            await customStatement('''
+              INSERT INTO user_profiles_new (
+                id, xp, level, streak_count, max_streak, freeze_tokens,
+                last_deposit_date, skill_points, player_class, current_theme,
+                avatar_config, penalty_balance, hacker_xp, magnate_xp,
+                resilience_xp, last_bonus_claim_date, bonus_streak,
+                crystals_balance, created_at, updated_at, is_synced,
+                server_version
+              )
+              SELECT
+                substr(lower(hex(randomblob(16))), 1, 8) || '-' ||
+                substr(lower(hex(randomblob(16))), 1, 4) || '-' ||
+                '4' || substr(lower(hex(randomblob(16))), 1, 3) || '-' ||
+                substr('89ab', (abs(random()) % 4) + 1, 1) ||
+                  substr(lower(hex(randomblob(16))), 1, 3) || '-' ||
+                substr(lower(hex(randomblob(16))), 1, 12),
+                xp, level, streak_count, max_streak, freeze_tokens,
+                last_deposit_date, skill_points, player_class, current_theme,
+                avatar_config, penalty_balance, hacker_xp, magnate_xp,
+                resilience_xp, last_bonus_claim_date, bonus_streak,
+                crystals_balance,
+                -- backfill created_at from last_deposit_date if available,
+                -- otherwise from last_bonus_claim_date, otherwise now.
+                COALESCE(
+                  last_deposit_date,
+                  last_bonus_claim_date,
+                  CAST(strftime('%s', 'now') AS INTEGER) * 1000
+                ),
+                NULL,  -- updated_at: not yet modified
+                0,     -- is_synced: needs push
+                0      -- server_version: not yet pushed
+              FROM user_profiles
+            ''');
+
+            await customStatement('DROP TABLE user_profiles');
+            await customStatement(
+                'ALTER TABLE user_profiles_new RENAME TO user_profiles');
           }
         },
       );
@@ -598,8 +927,22 @@ class AppDatabase extends _$AppDatabase {
   // ==========================================
   // USER PROFILE & STREAK QUERIES
   // ==========================================
-  Future<UserProfile?> getUserProfile() => (select(userProfiles)..where((tbl) => tbl.id.equals(1))).getSingleOrNull();
-  Stream<UserProfile?> watchUserProfile() => (select(userProfiles)..where((tbl) => tbl.id.equals(1))).watchSingleOrNull();
+  //
+  // Phase 3: UserProfiles.id is now a UUID (text), not the hardcoded
+  // integer 1. The singleton convention is preserved by app logic:
+  // getUserProfile returns the first row, watchUserProfile streams it.
+  // If multiple rows exist (e.g. from a future multi-account feature),
+  // callers should switch to explicit user-id selection.
+  Future<UserProfile?> getUserProfile() =>
+      (select(userProfiles)..orderBy([(u) => OrderingTerm.desc(u.createdAt)]))
+          .get()
+          .then((rows) => rows.isEmpty ? null : rows.first);
+  Stream<UserProfile?> watchUserProfile() {
+    final stream = (select(userProfiles)
+          ..orderBy([(u) => OrderingTerm.desc(u.createdAt)]))
+        .watch();
+    return stream.map((rows) => rows.isEmpty ? null : rows.first);
+  }
   Future<int> insertUserProfile(UserProfile profile) => into(userProfiles).insert(profile, mode: InsertMode.insertOrReplace);
   Future<bool> updateUserProfile(UserProfile profile) => update(userProfiles).replace(profile);
 
@@ -609,7 +952,15 @@ class AppDatabase extends _$AppDatabase {
   Future<List<UnlockedAchievement>> getUnlockedAchievements() => select(unlockedAchievements).get();
   Stream<List<UnlockedAchievement>> watchUnlockedAchievements() => select(unlockedAchievements).watch();
   Future<int> unlockAchievement(String id) => into(unlockedAchievements).insert(
-    UnlockedAchievement(id: id, unlockedAt: DateTime.now()),
+    UnlockedAchievement(
+      id: id,
+      unlockedAt: DateTime.now(),
+      // Phase 3 — sync fields for new records.
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      isSynced: false,
+      serverVersion: 0,
+    ),
     mode: InsertMode.insertOrReplace,
   );
 
@@ -623,7 +974,15 @@ class AppDatabase extends _$AppDatabase {
     return result != null;
   }
   Future<int> unlockSkill(String id) => into(unlockedSkills).insert(
-    UnlockedSkill(id: id, unlockedAt: DateTime.now()),
+    UnlockedSkill(
+      id: id,
+      unlockedAt: DateTime.now(),
+      // Phase 3 — sync fields for new records.
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      isSynced: false,
+      serverVersion: 0,
+    ),
     mode: InsertMode.insertOrReplace,
   );
 }

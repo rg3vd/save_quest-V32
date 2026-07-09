@@ -172,6 +172,9 @@ void main() {
         note: null,
         createdAt: DateTime.now().subtract(const Duration(hours: 25)),
         isDeleted: false,
+        updatedAt: DateTime.now().subtract(const Duration(hours: 25)),
+        isSynced: false,
+        serverVersion: 0,
       );
       await db.insertDeposit(oldDeposit);
 
@@ -250,6 +253,9 @@ void main() {
         currency: '₴',
         accentColor: '#F59E0B',
         createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+        isSynced: false,
+        serverVersion: 0,
       ));
 
       final result = await service.createDepositWithAllocations(
@@ -314,6 +320,9 @@ void main() {
         currency: '₴',
         accentColor: '#F59E0B',
         createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+        isSynced: false,
+        serverVersion: 0,
       ));
 
       final result = await service.createDepositWithAllocations(

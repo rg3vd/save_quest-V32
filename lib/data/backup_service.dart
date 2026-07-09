@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
 
 import 'database.dart';
 import 'settings_service.dart';
@@ -126,16 +127,24 @@ class PiggyVaultBackup {
 
 /// Service for exporting and importing full app backups as JSON files.
 class BackupService {
-  /// Phase 2 — bumped to 2 to add `depositAllocations` table.
-  /// v1 backups (no `depositAllocations` key) are still importable;
-  /// allocations are backfilled from legacy `goalAAmount/goalBAmount`.
-  static const int _currentBackupVersion = 2;
+  /// Phase 3 — bumped to 3 to add sync fields (created_at, updated_at,
+  /// is_synced, server_version) to all tables, and convert
+  /// UserProfiles.id from integer to text (UUID).
+  ///
+  /// v1/v2 backups (no sync fields, integer user id) are still
+  /// importable; sync fields default to `false`/`0`, and the integer
+  /// user id is replaced with a freshly-generated UUID.
+  static const int _currentBackupVersion = 3;
   static const String _appVersion = '1.0.0';
   static const String _backupFileName = 'piggyvault_backup';
   static const String _backupMimeType = 'application/json';
 
   final AppDatabase _db;
   final SettingsService? _settings;
+
+  /// UUID generator used during restore to assign fresh UUIDs to
+  /// legacy UserProfiles rows that had integer ids (1).
+  final Uuid _restoreUuid = const Uuid();
 
   BackupService(this._db, [this._settings]);
 
@@ -310,6 +319,10 @@ class BackupService {
               currency: r['currency'] as String,
               accentColor: r['accentColor'] as String,
               createdAt: _parseDate(r['createdAt']),
+              // Phase 3 — sync fields (defaults for legacy backups).
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -330,6 +343,10 @@ class BackupService {
               note: r['note'] as String?,
               createdAt: _parseDate(r['createdAt']),
               isDeleted: r['isDeleted'] as bool? ?? false,
+              // Phase 3 — sync fields (defaults for legacy backups).
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -350,13 +367,17 @@ class BackupService {
     if (allocationRows.isNotEmpty) {
       // v2 backup — insert directly.
       for (final r in allocationRows) {
+        final ts = _parseDate(r['createdAt']);
         await _db.into(_db.depositAllocations).insert(
               DepositAllocation(
                 id: r['id'] as String,
                 depositId: r['depositId'] as String,
                 goalId: r['goalId'] as String,
                 amount: r['amount'] as int,
-                createdAt: _parseDate(r['createdAt']),
+                createdAt: ts,
+                updatedAt: _parseNullableDate(r['updatedAt']),
+                isSynced: r['isSynced'] as bool? ?? false,
+                serverVersion: r['serverVersion'] as int? ?? 0,
               ),
               mode: InsertMode.insertOrReplace,
             );
@@ -376,6 +397,9 @@ class BackupService {
                   goalId: 'goal_a',
                   amount: goalA,
                   createdAt: createdAt,
+                  updatedAt: null,
+                  isSynced: false,
+                  serverVersion: 0,
                 ),
               );
         }
@@ -387,6 +411,9 @@ class BackupService {
                   goalId: 'goal_b',
                   amount: goalB,
                   createdAt: createdAt,
+                  updatedAt: null,
+                  isSynced: false,
+                  serverVersion: 0,
                 ),
               );
         }
@@ -395,10 +422,24 @@ class BackupService {
   }
 
   Future<void> _insertUserProfiles(List<Map<String, dynamic>> rows) async {
+    // Phase 3: UserProfiles.id is now text (UUID). For legacy v1/v2
+    // backups that wrote `id` as int (1), we generate a fresh UUID.
+    // For v3+ backups, the id is already a UUID string.
     for (final r in rows) {
+      final rawId = r['id'];
+      final String id;
+      if (rawId is String) {
+        id = rawId;
+      } else {
+        // Legacy int id — generate a fresh UUID and reuse it for all
+        // subsequent references (none currently, since UserProfiles
+        // has no FK dependents).
+        id = _restoreUuid.v4();
+      }
+      final createdAt = _parseNullableDate(r['createdAt']) ?? DateTime.now();
       await _db.into(_db.userProfiles).insert(
             UserProfile(
-              id: r['id'] as int? ?? 1,
+              id: id,
               xp: r['xp'] as int? ?? 0,
               level: r['level'] as int? ?? 1,
               streakCount: r['streakCount'] as int? ?? 0,
@@ -416,6 +457,10 @@ class BackupService {
               lastBonusClaimDate: _parseNullableDate(r['lastBonusClaimDate']),
               bonusStreak: r['bonusStreak'] as int? ?? 0,
               crystalsBalance: r['crystalsBalance'] as int? ?? 0,
+              createdAt: createdAt,
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -424,10 +469,15 @@ class BackupService {
 
   Future<void> _insertAchievements(List<Map<String, dynamic>> rows) async {
     for (final r in rows) {
+      final ts = _parseDate(r['unlockedAt']);
       await _db.into(_db.unlockedAchievements).insert(
             UnlockedAchievement(
               id: r['id'] as String,
-              unlockedAt: _parseDate(r['unlockedAt']),
+              unlockedAt: ts,
+              createdAt: _parseNullableDate(r['createdAt']) ?? ts,
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -436,10 +486,15 @@ class BackupService {
 
   Future<void> _insertSkills(List<Map<String, dynamic>> rows) async {
     for (final r in rows) {
+      final ts = _parseDate(r['unlockedAt']);
       await _db.into(_db.unlockedSkills).insert(
             UnlockedSkill(
               id: r['id'] as String,
-              unlockedAt: _parseDate(r['unlockedAt']),
+              unlockedAt: ts,
+              createdAt: _parseNullableDate(r['createdAt']) ?? ts,
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -448,12 +503,17 @@ class BackupService {
 
   Future<void> _insertLootboxes(List<Map<String, dynamic>> rows) async {
     for (final r in rows) {
+      final ts = _parseDate(r['earnedAt']);
       await _db.into(_db.lootboxes).insert(
             Lootboxe(
               id: r['id'] as String,
               rarity: r['rarity'] as String,
               isOpened: r['isOpened'] as bool? ?? false,
-              earnedAt: _parseDate(r['earnedAt']),
+              earnedAt: ts,
+              createdAt: _parseNullableDate(r['createdAt']) ?? ts,
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -462,12 +522,17 @@ class BackupService {
 
   Future<void> _insertPets(List<Map<String, dynamic>> rows) async {
     for (final r in rows) {
+      final ts = _parseDate(r['lastFedAt']);
       await _db.into(_db.pets).insert(
             Pet(
               id: r['id'] as String,
               petType: r['petType'] as String,
               happinessLevel: r['happinessLevel'] as int? ?? 100,
-              lastFedAt: _parseDate(r['lastFedAt']),
+              lastFedAt: ts,
+              createdAt: _parseNullableDate(r['createdAt']) ?? ts,
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -481,6 +546,10 @@ class BackupService {
               id: r['id'] as String,
               name: r['name'] as String,
               totalXp: r['totalXp'] as int? ?? 0,
+              createdAt: _parseNullableDate(r['createdAt']) ?? DateTime.now(),
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -489,13 +558,18 @@ class BackupService {
 
   Future<void> _insertQuests(List<Map<String, dynamic>> rows) async {
     for (final r in rows) {
+      final ts = _parseDate(r['expiresAt']);
       await _db.into(_db.sideQuests).insert(
             SideQuest(
               id: r['id'] as String,
               title: r['title'] as String,
               description: r['description'] as String,
               isCompleted: r['isCompleted'] as bool? ?? false,
-              expiresAt: _parseDate(r['expiresAt']),
+              expiresAt: ts,
+              createdAt: _parseNullableDate(r['createdAt']) ?? ts,
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -509,6 +583,10 @@ class BackupService {
               id: r['id'] as String,
               depositId: r['depositId'] as String,
               tag: r['tag'] as String,
+              createdAt: _parseNullableDate(r['createdAt']) ?? DateTime.now(),
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -517,12 +595,17 @@ class BackupService {
 
   Future<void> _insertVoiceLogs(List<Map<String, dynamic>> rows) async {
     for (final r in rows) {
+      final ts = _parseDate(r['recordedAt']);
       await _db.into(_db.voiceLogs).insert(
             VoiceLog(
               id: r['id'] as String,
               depositId: r['depositId'] as String,
               filePath: r['filePath'] as String,
-              recordedAt: _parseDate(r['recordedAt']),
+              recordedAt: ts,
+              createdAt: _parseNullableDate(r['createdAt']) ?? ts,
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -536,6 +619,10 @@ class BackupService {
               id: r['id'] as String,
               habitName: r['habitName'] as String,
               penaltyAmount: r['penaltyAmount'] as int,
+              createdAt: _parseNullableDate(r['createdAt']) ?? DateTime.now(),
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -544,6 +631,7 @@ class BackupService {
 
   Future<void> _insertJointGoals(List<Map<String, dynamic>> rows) async {
     for (final r in rows) {
+      final ts = _parseDate(r['createdAt']);
       await _db.into(_db.jointGoals).insert(
             JointGoal(
               id: r['id'] as String,
@@ -551,7 +639,10 @@ class BackupService {
               targetAmount: r['targetAmount'] as int,
               currentAmount: r['currentAmount'] as int? ?? 0,
               deadline: _parseNullableDate(r['deadline']),
-              createdAt: _parseDate(r['createdAt']),
+              createdAt: ts,
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -568,6 +659,10 @@ class BackupService {
               contributedAmount: r['contributedAmount'] as int? ?? 0,
               avatarIndex: r['avatarIndex'] as int? ?? 0,
               isCurrentUser: r['isCurrentUser'] as bool? ?? false,
+              createdAt: _parseNullableDate(r['createdAt']) ?? DateTime.now(),
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -576,12 +671,16 @@ class BackupService {
 
   Future<void> _insertAvoided(List<Map<String, dynamic>> rows) async {
     for (final r in rows) {
+      final ts = _parseDate(r['createdAt']);
       await _db.into(_db.avoidedPurchases).insert(
             AvoidedPurchase(
               id: r['id'] as String,
               title: r['title'] as String,
               amount: r['amount'] as int,
-              createdAt: _parseDate(r['createdAt']),
+              createdAt: ts,
+              updatedAt: _parseNullableDate(r['updatedAt']),
+              isSynced: r['isSynced'] as bool? ?? false,
+              serverVersion: r['serverVersion'] as int? ?? 0,
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -898,6 +997,10 @@ class BackupService {
                 note: note,
                 createdAt: date,
                 isDeleted: false,
+                // Phase 3 — sync fields for CSV-imported rows.
+                updatedAt: date,
+                isSynced: false,
+                serverVersion: 0,
               ),
             );
 
@@ -924,6 +1027,9 @@ class BackupService {
                               goalId: goalId,
                               amount: amt.round(),
                               createdAt: date,
+                              updatedAt: date,
+                              isSynced: false,
+                              serverVersion: 0,
                             ),
                           );
                     }
@@ -945,6 +1051,9 @@ class BackupService {
                     goalId: 'goal_a',
                     amount: goalA.round(),
                     createdAt: date,
+                    updatedAt: date,
+                    isSynced: false,
+                    serverVersion: 0,
                   ),
                 );
           }
@@ -956,6 +1065,9 @@ class BackupService {
                     goalId: 'goal_b',
                     amount: goalB.round(),
                     createdAt: date,
+                    updatedAt: date,
+                    isSynced: false,
+                    serverVersion: 0,
                   ),
                 );
           }

@@ -25,6 +25,7 @@ Future<void> seedCanonicalGoals(
   AppDatabase db, {
   int targetAmountCents = 2500000, // 25 000 UAH
 }) async {
+  final now = DateTime(2026, 1, 1);
   await db.insertGoal(Goal(
     id: 'goal_a',
     name: 'PlayStation 5',
@@ -32,7 +33,10 @@ Future<void> seedCanonicalGoals(
     currentAmount: 0,
     currency: '₴',
     accentColor: '#6366F1',
-    createdAt: DateTime(2026, 1, 1),
+    createdAt: now,
+    updatedAt: now,
+    isSynced: false,
+    serverVersion: 0,
   ));
   await db.insertGoal(Goal(
     id: 'goal_b',
@@ -41,14 +45,19 @@ Future<void> seedCanonicalGoals(
     currentAmount: 0,
     currency: '₴',
     accentColor: '#10B981',
-    createdAt: DateTime(2026, 1, 1),
+    createdAt: now,
+    updatedAt: now,
+    isSynced: false,
+    serverVersion: 0,
   ));
 }
 
-/// Insert a minimal user profile (id=1, level 1, 0 XP).
+/// Insert a minimal user profile with a fixed test UUID.
+/// Phase 3: id is now text (UUID), not integer 1.
 Future<void> seedUserProfile(AppDatabase db) async {
+  final now = DateTime(2026, 1, 1);
   await db.insertUserProfile(UserProfile(
-    id: 1,
+    id: 'test-user-profile-uuid',
     xp: 0,
     level: 1,
     streakCount: 0,
@@ -66,5 +75,9 @@ Future<void> seedUserProfile(AppDatabase db) async {
     bonusStreak: 0,
     crystalsBalance: 0,
     lastDepositDate: null,
+    createdAt: now,
+    updatedAt: now,
+    isSynced: false,
+    serverVersion: 0,
   ));
 }

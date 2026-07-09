@@ -41,6 +41,7 @@ class JointGoalsNotifier extends StateNotifier<AsyncValue<void>> {
       final goalId = const Uuid().v4();
       
       await db.transaction(() async {
+        final now = DateTime.now();
         // Create the goal
         await db.into(db.jointGoals).insert(
           JointGoal(
@@ -48,7 +49,10 @@ class JointGoalsNotifier extends StateNotifier<AsyncValue<void>> {
             title: title,
             targetAmount: targetAmount,
             currentAmount: 0,
-            createdAt: DateTime.now(),
+            createdAt: now,
+            updatedAt: now,
+            isSynced: false,
+            serverVersion: 0,
           ),
         );
 
@@ -61,6 +65,10 @@ class JointGoalsNotifier extends StateNotifier<AsyncValue<void>> {
             contributedAmount: 0,
             avatarIndex: 0,
             isCurrentUser: true,
+            createdAt: now,
+            updatedAt: now,
+            isSynced: false,
+            serverVersion: 0,
           ),
         );
 
@@ -74,6 +82,10 @@ class JointGoalsNotifier extends StateNotifier<AsyncValue<void>> {
               contributedAmount: 0,
               avatarIndex: (i % 10) + 1,
               isCurrentUser: false,
+              createdAt: now,
+              updatedAt: now,
+              isSynced: false,
+              serverVersion: 0,
             ),
           );
         }

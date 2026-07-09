@@ -155,6 +155,10 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
         note: note,
         createdAt: now,
         isDeleted: false,
+        // Phase 3 — sync fields for new records.
+        updatedAt: now,
+        isSynced: false,
+        serverVersion: 0,
       );
 
       late UserProfile updatedProfile;
@@ -181,7 +185,7 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
 
         var profile = await _db.getUserProfile();
         profile ??= UserProfile(
-          id: 1,
+          id: const Uuid().v4(),
           xp: 0,
           level: 1,
           streakCount: 0,
@@ -198,6 +202,10 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
           lastBonusClaimDate: null,
           bonusStreak: 0,
           crystalsBalance: 0,
+          createdAt: now,
+          updatedAt: now,
+          isSynced: false,
+          serverVersion: 0,
         );
 
         final unlockedSkillList = await _db.getUnlockedSkills();
@@ -304,13 +312,23 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
               id: const Uuid().v4(),
               rarity: 'rare',
               isOpened: false,
-              earnedAt: now);
+              earnedAt: now,
+              // Phase 3 — sync fields for new records.
+              createdAt: now,
+              updatedAt: now,
+              isSynced: false,
+              serverVersion: 0);
         } else if (rnd < 0.25) {
           earnedLootbox = Lootbox(
               id: const Uuid().v4(),
               rarity: 'common',
               isOpened: false,
-              earnedAt: now);
+              earnedAt: now,
+              // Phase 3 — sync fields for new records.
+              createdAt: now,
+              updatedAt: now,
+              isSynced: false,
+              serverVersion: 0);
         }
 
         if (earnedLootbox != null) {
@@ -364,6 +382,10 @@ class SavingsNotifier extends StateNotifier<AsyncValue<void>> {
           lastBonusClaimDate: profile.lastBonusClaimDate,
           bonusStreak: profile.bonusStreak,
           crystalsBalance: profile.crystalsBalance,
+          createdAt: profile.createdAt,
+          updatedAt: now,
+          isSynced: false, // locally modified, needs re-push
+          serverVersion: profile.serverVersion,
         );
         await _db.insertUserProfile(updatedProfile);
       });

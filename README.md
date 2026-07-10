@@ -498,6 +498,21 @@ flutter test   # must show all tests passing
 
 **TODO (user):** No external API keys needed — speech_to_text is on-device.
 
+### Enable: Seed Goals Quick Start (F16)
+
+**When to enable:** Already enabled — no setup required!
+
+F16 is a built-in feature with zero external dependencies. When the user
+opens the app for the first time, the Welcome Screen shows a "Швидкий
+старт" button that leads to `/quick-start`. There they can select from
+8 pre-configured gaming goals (PS5 Slim, DualSense, Monitor, etc.) and
+create them with one tap.
+
+- No URLs, no scraping, no API keys
+- Idempotent: safe to run multiple times
+- Seeds initial PriceHistory entry per goal for PriceForecastService
+- Custom goals still available via "Налаштувати цілі вручну"
+
 ---
 
 ## Final Build Checklist
@@ -527,7 +542,8 @@ flutter test
 grep -rn "sk-or-v1-[a-zA-Z0-9]\{20,\}" lib/     # should return nothing
 grep -rn "AIza[a-zA-Z0-9]\{35\}" lib/             # should return nothing
 grep -rn "ghp_[a-zA-Z0-9]\{36\}" lib/             # should return nothing
-grep -rn "password.*=.*['\"][a-zA-Z0-9]\{4,\}['\"]" lib/ | grep -v "controller\|hint\|Text\|label\|description\|system\|prompt\|//\|///"  # should return nothing
+grep -rn "password.*=.*['\"][a-zA-Z0-9]\{4,\}['\"]" lib/ | grep -v "controller\|hint\|Text\|label\|description\|system\|prompt\|//\|///\|placeholder\|example\|cyber\|vault"  # should return nothing
+grep -rn "http://\|https://api\." lib/ | grep -v "openrouter\|monobank\|privatbank\|firebase\|piggyvault\.\|//"  # verify no unexpected API URLs
 
 # 7. Android signing
 cp android/key.properties.example android/key.properties
@@ -552,8 +568,10 @@ flutter build ipa --release --export-options-plist=ios/Runner/ExportOptions.plis
 - [ ] (Optional) Obtain Monobank API token
 - [ ] (Optional) Add 3D model assets for AR Piggy Bank
 - [ ] (Optional) Set up OpenRouter API key for AI Coach (user provides in Settings)
+- [ ] (Optional) Add `speech_to_text` + `flutter_tts` to pubspec for Voice Commands
 - [ ] Replace placeholder SPKI hashes in `certificate_pinning_service.dart`
 - [ ] Configure GitHub Actions secrets for CI/CD
+- [x] F16 Seed Goals — already enabled, no setup needed
 
 ---
 

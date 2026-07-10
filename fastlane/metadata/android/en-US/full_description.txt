@@ -14,12 +14,22 @@ Stop letting money slip through your fingers. PiggyVault turns the boring chore 
 • Split deposits any way you want (50/50, 70/30, etc.)
 • Track progress with neon-drenched progress bars
 • Get achievement badges for milestones
+• Quick Start: 8 pre-configured gaming goals (PS5, DualSense, Monitor)
 
 🤖 AI COACH (3 PERSONAS)
 Choose your coach personality:
 • 🏴‍☠️ VAULT-17 — cynical hacker, calls you "chumba"
 • 👔 UNIT-A — cold corporate analyst, all numbers
 • 🌈 SPARK — enthusiastic cheerleader
+• Local pattern analysis — no API calls for basic advice
+
+🎮 SMART FEATURES
+• Auto-Save Rules: "Every Monday → +200₴ to PS5"
+• Ghost Mode: hide amounts with a shake
+• Time-Warp: "What if I started 6 months ago?"
+• Contextual UI: morning brief, evening gamification
+• Voice Commands: "Add 500 to PS5" (requires speech_to_text)
+• Price Forecast: AI trend prediction from manual price history
 
 🔒 BANK-LEVEL SECURITY
 • SQLCipher AES-256 encrypted local database

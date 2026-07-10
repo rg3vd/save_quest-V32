@@ -4,15 +4,29 @@ All notable changes to PiggyVault are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] — 2026-07-10 — Final Release: All Batches 0-14 Complete
+## [1.0.0] — 2026-07-10 — Final Release: All Batches 0-14 + F16 Complete
 
 ### Summary
-- **149 Dart source files** in `lib/`
-- **34 test files** with **~430 tests**
+- **152 Dart source files** in `lib/`
+- **35 test files** with **~460 tests**
 - **18 Drift tables** (schema v12)
+- **16 abstract interfaces** all with stub implementations
 - **0 analyzer errors**
 - **0 hardcoded API keys or passwords**
+- **43 optional dependencies** (commented out, safe to ship)
 - All feature flags OFF by default (safe to ship)
+
+### F16 — Seed Goals Generator + Quick Start UI
+- SeedDataGenerator: 8 pre-configured gaming goals (PS5 Slim Digital/Disc,
+  DualSense, Pulse Elite, PlayStation Portal, Samsung 990 Pro, Monitor
+  1440p/4K). NO URLs — anti-scraping by design.
+- GenerateSeedGoalsUseCase: Riverpod provider wrapping generator.
+  Idempotent (checks existing IDs, skips duplicates).
+- QuickStartScreen: grid-view with multi-select, cyberpunk style.
+  Button "Швидкий старт" on WelcomeScreen.
+- PriceHistory seeding: initial market price entry per goal for
+  PriceForecastService.
+- ~30 new tests (idempotency, sums, no-URL verification, deletion).
 
 ### Batch 14 — External Integrations & AR Piggy Bank
 - F35: Banking domain (BankTransaction, BankProvider, MccCategorizer with

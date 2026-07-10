@@ -70,6 +70,11 @@ dependencies:
   # device_info_plus: ^10.1.2
   # dio: ^5.4.0
   # dio_certificate_pinning: ^5.0.0
+  # Batch 14 — External Integrations & AR. Uncomment when ready.
+  # oauth2: ^2.0.2          # F35: PrivatBank OAuth flow
+  # lottie: ^3.1.2          # F32: AR fallback animation
+  # arcore_flutter_plugin: ^0.1.0  # F32: Android AR (may need fork)
+  # arkit_plugin: ^1.1.0    # F32: iOS ARKit
 
 dev_dependencies:
   flutter_test:

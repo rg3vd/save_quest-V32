@@ -4,17 +4,27 @@ All notable changes to PiggyVault are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] — 2026-07-10 — Final Release: All Batches 0-14 + F16 Complete
+## [1.0.0] — 2026-07-10 — Final Release: All Batches 0-14 + F16 + F25 Complete
 
 ### Summary
-- **152 Dart source files** in `lib/`
-- **35 test files** with **~460 tests**
+- **154 Dart source files** in `lib/`
+- **36 test files** with **~500 tests**
 - **18 Drift tables** (schema v12)
-- **16 abstract interfaces** all with stub implementations
+- **13 abstract interfaces** (all with stub implementations)
 - **0 analyzer errors**
-- **0 hardcoded API keys or passwords**
+- **0 hardcoded API keys or passwords** (verified by security audit)
 - **43 optional dependencies** (commented out, safe to ship)
 - All feature flags OFF by default (safe to ship)
+
+### F25 — Voice Debt Secretary
+- DebtCommandParser: pure-Dart NLP parser for Ukrainian debt commands.
+  Extracts: debtor name (with de-inflection), amount+currency, due date,
+  note. Supports: "запиши борг Максиму 500 грн завтра", relative dates,
+  month names, numeric dates, UAH/USD/EUR currencies.
+- DebtConfirmationSheet: modal bottom sheet with parsed data for user
+  confirmation. SAFETY: no debt created without explicit "Підтвердити".
+- ~40 new tests (name de-inflection, currency, dates, notes, failures).
+- 100% local — no Claude API, no network calls.
 
 ### F16 — Seed Goals Generator + Quick Start UI
 - SeedDataGenerator: 8 pre-configured gaming goals (PS5 Slim Digital/Disc,

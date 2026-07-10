@@ -498,6 +498,37 @@ flutter test   # must show all tests passing
 
 **TODO (user):** No external API keys needed — speech_to_text is on-device.
 
+### Voice Commands Reference
+
+Once Voice Commands are enabled, the following commands are supported:
+
+**Savings commands:**
+| Command | Action |
+|---------|--------|
+| "додай 500 на PS5" | Creates a 500₴ deposit to PS5 goal |
+| "додай 1000,50 на монітор" | Creates deposit with decimal amount |
+| "прогноз ціни PS5" | Shows AI price forecast for PS5 |
+| "яка ціна PS5" | Alias for price forecast |
+| "скільки я накопичив" | Reads total savings via TTS |
+| "яка моя серія" | Reads current streak via TTS |
+| "встанови ціль 25000 на PS5" | Updates PS5 target amount |
+| "додай ціну 18500 для PS5" | Records price observation |
+| "додай ціну 18500 для PS5 розетка" | Records price with store name |
+
+**Debt Secretary commands (F25):**
+| Command | Action |
+|---------|--------|
+| "запиши борг Максиму 500 гривень завтра" | Parses debt → shows confirmation sheet |
+| "борг Олені 250 євро через 3 дні на каву" | Parses with EUR + note |
+| "Сергій повинен 800 грн 15 серпня" | Parses with absolute date |
+| "запиши борг Сергію 800" | Parses with defaults (UAH, +7 days) |
+
+**Other commands:**
+| Command | Action |
+|---------|--------|
+| "скасуй" / "стоп" | Cancels current voice session |
+| "допомога" | Shows help with available commands |
+
 ### Enable: Seed Goals Quick Start (F16)
 
 **When to enable:** Already enabled — no setup required!

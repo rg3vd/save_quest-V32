@@ -39,6 +39,10 @@ import '../../features/dashboard/screens/goal_complete_screen.dart';
 import '../../features/dashboard/screens/savings_calculator_screen.dart';
 import '../../features/gamification/screens/weekly_challenges_screen.dart';
 import '../../features/gamification/screens/savings_stats_screen.dart';
+import '../../features/lending/presentation/lending_main_screen.dart';
+import '../../features/lending/presentation/create_debt_screen.dart';
+import '../../features/lending/presentation/debt_details_screen.dart';
+import '../../features/lending/presentation/add_payment_screen.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   final settings = ref.watch(settingsServiceProvider);
 
@@ -237,6 +241,30 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/savings-stats',
         builder: (context, state) => const SavingsStatsScreen(),
+      ),
+
+      // Lending (F25 — Debt Secretary)
+      GoRoute(
+        path: '/lending',
+        builder: (context, state) => const LendingMainScreen(),
+      ),
+      GoRoute(
+        path: '/lending/create',
+        builder: (context, state) => const CreateDebtScreen(),
+      ),
+      GoRoute(
+        path: '/lending/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return DebtDetailsScreen(debtId: id);
+        },
+      ),
+      GoRoute(
+        path: '/lending/:id/payment',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return AddPaymentScreen(debtId: id);
+        },
       ),
       GoRoute(
         path: '/goal-complete',

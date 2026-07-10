@@ -403,6 +403,40 @@ class AutoSaveRules extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Lending Tracker — Debt Contracts (F25).
+class DebtContracts extends Table {
+  TextColumn get id => text()();
+  TextColumn get creditorId => text()();
+  TextColumn get debtorName => text()();
+  IntColumn get amount => integer()();
+  IntColumn get returnedAmount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get dueDate => dateTime().nullable()();
+  TextColumn get status => text().withDefault(const Constant('active'))();
+  TextColumn get emojiReaction => text().nullable()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Lending Tracker — Debt Payments log (F25).
+class DebtPayments extends Table {
+  TextColumn get id => text()();
+  TextColumn get debtId => text()();
+  IntColumn get amount => integer()();
+  DateTimeColumn get paidAt => dateTime()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  IntColumn get serverVersion => integer().withDefault(const Constant(0))();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   Goals,
   Deposits,
@@ -422,6 +456,8 @@ class AutoSaveRules extends Table {
   AvoidedPurchases,
   PriceHistory,
   AutoSaveRules,
+  DebtContracts,
+  DebtPayments,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openConnection());
@@ -429,7 +465,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.connect(super.connection);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -842,6 +878,14 @@ class AppDatabase extends _$AppDatabase {
             // ===========================================================
             await m.createTable(autoSaveRules);
           }
+          if (from < 13) {
+            // ===========================================================
+            // Batch 16 — Lending Tracker (F25).
+            // Debt contracts + payments log.
+            // ===========================================================
+            await m.createTable(debtContracts);
+            await m.createTable(debtPayments);
+          }
         },
       );
 
@@ -1168,6 +1212,73 @@ class AppDatabase extends _$AppDatabase {
         isSynced: const Value(false),
       ),
     );
+  }
+
+  // ==========================================
+  // DEBT CONTRACTS QUERIES (F25 — Lending Tracker)
+  // ==========================================
+
+  Future<List<DebtContract>> getAllDebtContracts() =>
+      (select(debtContracts)..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+          .get();
+
+  Stream<List<DebtContract>> watchAllDebtContracts() =>
+      (select(debtContracts)..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+          .watch();
+
+  Future<List<DebtContract>> getDebtContractsByStatus(String status) =>
+      (select(debtContracts)
+            ..where((t) => t.status.equals(status))
+            ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+          .get();
+
+  Future<DebtContract?> getDebtContractById(String id) =>
+      (select(debtContracts)..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+
+  Future<int> insertDebtContract(DebtContract contract) =>
+      into(debtContracts).insert(contract, mode: InsertMode.insertOrReplace);
+
+  Future<bool> updateDebtContract(DebtContract contract) =>
+      update(debtContracts).replace(contract);
+
+  Future<int> deleteDebtContract(String id) =>
+      (delete(debtContracts)..where((t) => t.id.equals(id))).go();
+
+  // ==========================================
+  // DEBT PAYMENTS QUERIES (F25 — Lending Tracker)
+  // ==========================================
+
+  Future<List<DebtPayment>> getPaymentsForDebt(String debtId) =>
+      (select(debtPayments)
+            ..where((t) => t.debtId.equals(debtId))
+            ..orderBy([(t) => OrderingTerm.desc(t.paidAt)]))
+          .get();
+
+  Future<int> insertDebtPayment(DebtPayment payment) =>
+      into(debtPayments).insert(payment, mode: InsertMode.insertOrReplace);
+
+  /// Update returnedAmount + status on the parent contract.
+  Future<void> applyDebtPayment({
+    required String debtId,
+    required int paymentAmountCents,
+  }) async {
+    await transaction(() async {
+      final contract = await getDebtContractById(debtId);
+      if (contract == null) return;
+
+      final newReturned = contract.returnedAmount + paymentAmountCents;
+      final newStatus = newReturned >= contract.amount ? 'paid' : 'active';
+
+      await (update(debtContracts)..where((t) => t.id.equals(debtId))).write(
+        DebtContractsCompanion(
+          returnedAmount: Value(newReturned),
+          status: Value(newStatus),
+          updatedAt: Value(DateTime.now()),
+          isSynced: const Value(false),
+        ),
+      );
+    });
   }
 }
 

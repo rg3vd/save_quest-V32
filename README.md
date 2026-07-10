@@ -359,6 +359,204 @@ PiggyVault використовує семантичне версіонуван�
 
 ---
 
+## v1.0 Release Guide — Optional Feature Enablement
+
+PiggyVault v1.0 ships with all optional features **OFF by default**.
+The app is fully functional without any external setup. This section
+describes how to enable optional features (Batch 14 dependencies,
+Firebase Cloud Sync, SQLCipher encryption).
+
+### Prerequisites
+
+```bash
+# 1. Verify Flutter SDK
+flutter --version  # must be >= 3.27.0
+
+# 2. Install dependencies
+cd save_quest
+flutter pub get
+
+# 3. Regenerate Drift code (after any schema change)
+dart run build_runner build --delete-conflicting-outputs
+
+# 4. Verify code quality
+dart analyze   # must show 0 errors
+flutter test   # must show all tests passing
+```
+
+### Enable: Firebase Cloud Sync (Phase 4)
+
+**When to enable:** You want cross-device sync via Firestore.
+
+1. Create a Firebase project at https://console.firebase.google.com
+2. Add Android app (package: `com.piggyvault.piggyvault`)
+3. Download `google-services.json` → `android/app/`
+4. Add iOS app → download `GoogleService-Info.plist` → `ios/Runner/`
+5. Uncomment in `pubspec.yaml`:
+   ```yaml
+   cloud_firestore: ^5.4.0
+   workmanager: ^0.5.2
+   connectivity_plus: ^6.0.0
+   ```
+6. In `lib/core/sync/firestore_sync_adapter.dart`: uncomment imports + class body
+7. In `lib/main.dart`: override `syncAdapterProvider` with `FirestoreSyncAdapter`
+8. Firestore Security Rules:
+   ```
+   match /users/{uid}/{document=**} {
+     allow read, write: if request.auth.uid == uid;
+   }
+   ```
+9. `flutter pub get && flutter run`
+
+**TODO (user):** Set up Firebase project + download config files.
+
+### Enable: SQLCipher Encryption (Phase 5)
+
+**When to enable:** You want AES-256 encrypted local database.
+
+1. Uncomment in `pubspec.yaml`:
+   ```yaml
+   sqlcipher_flutter_libs: ^0.6.4
+   flutter_secure_storage: ^9.2.2
+   ```
+2. In `lib/core/security/sqlcipher_encryption_service.dart`: uncomment class body
+3. In `lib/core/security/flutter_secure_storage_service.dart`: uncomment class body
+4. In `lib/main.dart`: replace `StubEncryptionService()` with `SqlcipherEncryptionService()`
+5. In `lib/data/connection/connection_native.dart`: uncomment the SQLCipher `setup` block
+6. `flutter pub get && flutter run`
+
+**TODO (user):** No external setup needed — key is auto-generated in Keystore.
+
+### Enable: Banking Integration (Batch 14, F35)
+
+**When to enable:** You want to import transactions from Monobank/PrivatBank.
+
+1. Uncomment in `pubspec.yaml`:
+   ```yaml
+   oauth2: ^2.0.2
+   ```
+2. **Monobank:** Get your personal API token at https://api.monobank.ua
+3. **PrivatBank:** Register OAuth app at https://api.privatbank.ua (needs server-side proxy for client_secret)
+4. In `lib/main.dart`: override `bankingServiceProvider` with `BankingService(datasource: MonobankDataSource(token: ...))`
+5. Token is stored in `flutter_secure_storage` via `BankTokenKeys.forProvider()`
+
+**TODO (user):** Obtain Monobank API token OR set up PrivatBank OAuth proxy.
+
+**Security flow:**
+- Monobank: User provides token in Settings → stored in Keystore → used per-request → never logged
+- PrivatBank: OAuth2 PKCE flow → auth code exchanged via Cloud Functions proxy → token in Keystore
+
+**Official API docs:**
+- Monobank: https://api.monobank.ua/docs/
+- PrivatBank: https://api.privatbank.ua/api-1.html
+
+### Enable: AR Piggy Bank (Batch 14, F32)
+
+**When to enable:** You want 3D AR piggy bank visualization.
+
+1. Uncomment in `pubspec.yaml`:
+   ```yaml
+   lottie: ^3.1.2
+   arcore_flutter_plugin: ^0.1.0  # Android
+   arkit_plugin: ^1.1.0           # iOS
+   ```
+2. Android: Add to `android/app/src/main/AndroidManifest.xml`:
+   ```xml
+   <uses-permission android:name="android.permission.CAMERA" />
+   ```
+3. iOS: Add to `ios/Runner/Info.plist`:
+   ```xml
+   <key>NSCameraUsageDescription</key>
+   <string>Камера потрібна для AR-скарбнички</string>
+   ```
+4. **Fallback chain:** If AR unavailable → Lottie 2D animation → static image
+
+**TODO (user):** Add 3D model asset (`.sfb` for Android, `.usdz` for iOS) or Lottie JSON.
+
+### Enable: Voice Commands (Batch 11)
+
+**When to enable:** You want speech-to-text voice commands.
+
+1. Uncomment in `pubspec.yaml`:
+   ```yaml
+   speech_to_text: ^6.6.0
+   flutter_tts: ^4.0.2
+   ```
+2. Android: Add to `AndroidManifest.xml`:
+   ```xml
+   <uses-permission android:name="android.permission.RECORD_AUDIO" />
+   <uses-permission android:name="android.permission.INTERNET" />
+   ```
+3. iOS: Add to `Info.plist`:
+   ```xml
+   <key>NSSpeechRecognitionUsageDescription</key>
+   <string>Розпізнавання голосу для команд</string>
+   <key>NSMicrophoneUsageDescription</key>
+   <string>Мікрофон для голосових команд</string>
+   ```
+4. Create `FlutterVoiceCommandService` implementing `IVoiceCommandService`
+
+**TODO (user):** No external API keys needed — speech_to_text is on-device.
+
+---
+
+## Final Build Checklist
+
+Before building the first release APK/IPA:
+
+```bash
+# 1. Clean everything
+flutter clean
+rm -f android/app/build.gradle.bak  # remove old Groovy build file
+
+# 2. Fresh dependencies
+flutter pub get
+
+# 3. Regenerate all code
+dart run build_runner build --delete-conflicting-outputs
+
+# 4. Full analysis
+dart analyze
+# Expected: 0 errors
+
+# 5. Full test suite
+flutter test
+# Expected: All tests passing
+
+# 6. Security audit (copy-paste these commands)
+grep -rn "sk-or-v1-[a-zA-Z0-9]\{20,\}" lib/     # should return nothing
+grep -rn "AIza[a-zA-Z0-9]\{35\}" lib/             # should return nothing
+grep -rn "ghp_[a-zA-Z0-9]\{36\}" lib/             # should return nothing
+grep -rn "password.*=.*['\"][a-zA-Z0-9]\{4,\}['\"]" lib/ | grep -v "controller\|hint\|Text\|label\|description\|system\|prompt\|//\|///"  # should return nothing
+
+# 7. Android signing
+cp android/key.properties.example android/key.properties
+# Edit key.properties with your keystore path + passwords
+# Generate keystore:
+# keytool -genkey -v -keystore piggyvault.keystore -alias piggyvault -keyalg RSA -keysize 2048 -validity 10000
+
+# 8. Build Android
+flutter build apk --release --split-per-abi
+flutter build appbundle --release
+
+# 9. Build iOS (macOS only)
+flutter build ipa --release --export-options-plist=ios/Runner/ExportOptions.plist
+```
+
+### TODO Items for User
+
+- [ ] Generate release keystore (one-time)
+- [ ] Fill in `android/key.properties`
+- [ ] Configure iOS signing (Team ID + Provisioning Profile in `ExportOptions.plist`)
+- [ ] (Optional) Set up Firebase project + download config files
+- [ ] (Optional) Obtain Monobank API token
+- [ ] (Optional) Add 3D model assets for AR Piggy Bank
+- [ ] (Optional) Set up OpenRouter API key for AI Coach (user provides in Settings)
+- [ ] Replace placeholder SPKI hashes in `certificate_pinning_service.dart`
+- [ ] Configure GitHub Actions secrets for CI/CD
+
+---
+
 ## Контакти
 
 Якщо у вас є питання, пропозиції або ви знайшли помилку — зв'яжіться з нами:

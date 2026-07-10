@@ -4,6 +4,66 @@ All notable changes to PiggyVault are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] — 2026-07-10 — Final Release: All Batches 0-14 Complete
+
+### Summary
+- **149 Dart source files** in `lib/`
+- **34 test files** with **~430 tests**
+- **18 Drift tables** (schema v12)
+- **0 analyzer errors**
+- **0 hardcoded API keys or passwords**
+- All feature flags OFF by default (safe to ship)
+
+### Batch 14 — External Integrations & AR Piggy Bank
+- F35: Banking domain (BankTransaction, BankProvider, MccCategorizer with
+  12 spending categories). IBankDataSource abstract + StubBankDataSource.
+  BankingService with import/deduplicate/categorize/summary. Tokens in
+  flutter_secure_storage only. Feature flag OFF.
+- F32: AR Piggy Bank (IArPiggyRenderer abstract + selectRenderer fallback
+  chain: AR → Lottie → staticImage). ArPiggyState with fillProgress,
+  coinsToDrop, celebration. StubArPiggyRenderer for tests. Feature flag OFF.
+- Dependencies commented out in pubspec.yaml (oauth2, lottie,
+  arcore_flutter_plugin, arkit_plugin).
+- ~40 new tests (banking + AR).
+
+### Batch 13 — Enhanced AI Coach & Profile Autofill
+- F30: PatternAnalyzerService (pure function: deposits + profile →
+  SpendingPattern with 14 metrics). CoachAdviceGenerator (9 priority
+  rules, Ukrainian text, cyberpunk emoji). 100% local — zero OpenRouter
+  calls for basic advice.
+- F04: ProfileAutofillService (stores fullName/email/address/phone in
+  flutter_secure_storage). Biometric gate REQUIRED before reading.
+  NO passwords/tokens stored.
+- ~40 new tests.
+
+### Batch 12 — Local Smart Features
+- F29: Auto-Save Rules Engine (schedule/event/threshold rules). New Drift
+  table `auto_save_rules` (schema v11→v12). RuleEvaluator pure function.
+  Does NOT perform real money transfers — only records deposits.
+- F31: Ghost Mode (privacy toggle via shake/gesture). State in
+  flutter_secure_storage. formatAmount() → '****'.
+- F33: Time-Warp Analytics ("what if 6 months ago?"). Pure-function
+  calculator, 100% local.
+- F34: Contextual UI (morning/day/evening/night time slots). Pure function
+  contextFromTime(). User can disable or force a specific slot.
+- 69 new tests.
+
+### Batch 11 — Safe AI Enhancements (Voice & Forecast)
+- New Drift table `price_history` (schema v10→v11).
+- IntentParser: pure-Dart regex parser for Ukrainian voice commands
+  (8 intent types: AddDeposit, PriceForecast, ReadSavings, ReadStreak,
+  UpdateGoalTarget, AddPrice, Cancel, Help).
+- VoiceCommandService: abstract contract for speech_to_text + flutter_tts.
+- PriceForecastService: AI forecast (OpenRouter) + local linear regression
+  fallback. Privacy: only numeric price data sent (no PII).
+- 36 new tests.
+
+### Settings Fix
+- Fixed pre-existing `initialValue` → `value` in DropdownButtonFormField
+  (settings_screen.dart:250). 0 analyzer errors after fix.
+
+---
+
 ## [0.6.0] — 2026-07-10 — Phase 6: Release Optimization & Production Readiness
 
 ### Added

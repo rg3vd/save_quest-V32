@@ -4,17 +4,27 @@ All notable changes to PiggyVault are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] — 2026-07-10 — Final Release: All Batches 0-14 + F16 + F25 Complete
+## [1.0.0] — 2026-07-10 — Final Release: All Batches 0-14 + F16 + F25 + Lending Data
 
 ### Summary
-- **154 Dart source files** in `lib/`
-- **36 test files** with **~500 tests**
-- **18 Drift tables** (schema v12)
-- **13 abstract interfaces** (all with stub implementations)
+- **164 Dart source files** in `lib/`
+- **37 test files** with **~520 tests**
+- **20 Drift tables** (schema v13)
+- **14 abstract interfaces** (all with stub implementations)
 - **0 analyzer errors**
 - **0 hardcoded API keys or passwords** (verified by security audit)
 - **43 optional dependencies** (commented out, safe to ship)
 - All feature flags OFF by default (safe to ship)
+
+### Lending Data Integration (F25 — Backend)
+- New Drift tables: `DebtContracts` + `DebtPayments` (schema v12→v13)
+- DB query methods: 10 new (CRUD + streams + atomic applyDebtPayment)
+- Domain: `DebtContractEntity`, `DebtPaymentEntity`, `ILendingRepository`
+- Data: `LendingRepositoryImpl` — Drift-backed, offline-first, mappers
+- Presentation: `LendingNotifier` (StateNotifier) + `lendingNotifierProvider`
+- XP integration: `applyDebtPayment` auto-sets 'paid' when returnedAmount >= amount
+- Lending UI (E23-E27): HoloContractCard, CyberTextField, CountdownTimer,
+  LendingMainScreen, CreateDebtScreen, DebtDetailsScreen, AddPaymentScreen
 
 ### F25 — Voice Debt Secretary
 - DebtCommandParser: pure-Dart NLP parser for Ukrainian debt commands.

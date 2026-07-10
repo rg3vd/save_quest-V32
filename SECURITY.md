@@ -77,6 +77,8 @@ PRAGMA cipher_page_size=4096;   -- standard
 | Profile autofill (name, email) | `autofill_*` | `IProfileAutofillService` |
 | Bank API tokens | `bank_token_monobank` etc. | `BankTokenKeys` |
 | Sync auth token | `sync_auth_token_v1` | `ISecureStorageService` |
+| Debt contracts (amounts) | N/A — in Drift (encrypted when SQLCipher enabled) | `DebtContracts` table |
+| Debt payments log | N/A — in Drift (encrypted when SQLCipher enabled) | `DebtPayments` table |
 
 **Rules:**
 - NEVER stored in Hive or SharedPreferences.

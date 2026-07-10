@@ -11,7 +11,7 @@
 /// so PriceForecastService has a starting data point.
 library;
 
-import 'package:uuid/uuid.dart';
+
 import '../../data/database.dart';
 
 /// Definition of a single seed goal.
@@ -169,10 +169,8 @@ class SeedGenerationResult {
 /// The UseCase wraps this with Riverpod provider.
 class SeedDataGenerator {
   final AppDatabase _db;
-  final Uuid _uuid;
 
-  SeedDataGenerator(this._db, {Uuid? uuid})
-      : _uuid = uuid ?? const Uuid();
+  SeedDataGenerator(this._db);
 
   /// Generate all gaming seed goals.
   ///

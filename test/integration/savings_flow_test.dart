@@ -13,7 +13,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
-import 'package:drift/drift.dart' show Value, UserProfilesCompanion;
+import 'package:drift/drift.dart' show Value;
 import 'package:piggyvault/core/services/deposits/allocation_params.dart';
 import 'package:piggyvault/core/services/deposits/deposit_service.dart';
 import 'package:piggyvault/data/database.dart';

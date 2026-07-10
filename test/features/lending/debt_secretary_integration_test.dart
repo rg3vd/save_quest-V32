@@ -68,9 +68,10 @@ void main() {
       expect(entity.hasExplicitDate, isFalse);
       expect(entity.dueDate, isNull);
 
-      // Caller would set dueDate = now.add(Duration(days: 7))
+      // Caller would set dueDate = now.add(Duration(days: 7)) (stripped to midnight)
       // and show a warning in the confirmation sheet.
-      final effectiveDate = entity.dueDate ?? now.add(const Duration(days: 7));
+      final rawEffective = entity.dueDate ?? now.add(const Duration(days: 7));
+      final effectiveDate = DateTime(rawEffective.year, rawEffective.month, rawEffective.day);
       expect(effectiveDate, DateTime(2026, 7, 17));
     });
 

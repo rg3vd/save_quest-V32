@@ -4,6 +4,19 @@ All notable changes to PiggyVault are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] (Batch 16 Закрито)
+
+### Fixed
+- Усунуто критичний збій кодогенерації `build_runner` (AssetNotFoundException), викликаний конфліктами файлової системи.
+- Виправлено понад 160 помилок лінтера та компіляції після оновлення пакета `intl` до 0.20.2 та змін у базі даних.
+- Вирішено проблему дублювання та імпорту `DebtStatus`.
+- Виправлено відсутні методи та логіку XP у `PetsScreen`.
+- Очищено невикористані імпорти та змінні (`uuid`, `priceSeries` тощо).
+
+### Added
+- Успішно згенеровано Drift-класи для LendingTracker (`DebtContracts`, `DebtPayments`).
+- Відновлено та інтегровано Banking Domain Entities (`BankTransaction`, `MccCategorizer`).
+
 ## [1.0.0] — 2026-07-10 — Final Release: All Batches 0-14 + F16 + F25 + Lending Data
 
 ### Summary

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/providers/l10n.dart';
@@ -25,8 +26,8 @@ class AddPaymentScreen extends ConsumerStatefulWidget {
 
 class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
   final _amountController = TextEditingController();
-  int _remainingCents = 30000; // stub: 300 ₴ remaining
-  int _totalCents = 50000; // stub: 500 ₴ total
+  final int _remainingCents = 30000; // stub: 300 ₴ remaining
+  final int _totalCents = 50000; // stub: 500 ₴ total
   int _selectedPreset = 0; // 0=none, 25, 50, 75, 100
 
   @override
@@ -86,8 +87,8 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${locale == 'en' ? 'Remaining' : 'Залишилось'}:
-                ${(_remainingCents / 100).toStringAsFixed(0)} ₴',
+                '${locale == 'en' ? 'Remaining' : 'Залишилось'}: '
+                '${(_remainingCents / 100).toStringAsFixed(0)} ₴',
                 style: AppTypography.body(
                   context,
                   color: AppColors.textSecondary(brightness),

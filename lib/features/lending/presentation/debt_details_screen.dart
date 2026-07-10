@@ -12,6 +12,7 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/providers/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../domain/lending_entities.dart';
 import 'widgets/countdown_timer.dart';
 import 'widgets/holo_contract_card.dart';
 
@@ -86,7 +87,7 @@ class DebtDetailsScreen extends ConsumerWidget {
                     .animate(onPlay: (c) => c.repeat())
                     .fadeIn(duration: 500.ms)
                     .then()
-                    .scale(begin: 1.0, end: 1.03, duration: 1500.ms),
+                    .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.03, 1.03), duration: 1500.ms),
               ),
 
               const SizedBox(height: 16),

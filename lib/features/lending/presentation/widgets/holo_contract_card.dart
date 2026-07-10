@@ -8,10 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
-import '../../domain/debt_command_parser.dart';
-
-/// Status of a debt contract.
-enum DebtStatus { active, paid, overdue }
+import '../../domain/lending_entities.dart';
 
 /// Visual data for the card (no business logic).
 class DebtCardData {
@@ -259,6 +256,11 @@ class _StatusBadge extends StatelessWidget {
         )
         .fadeIn()
         .then()
-        .pulse(duration: 1200.ms, delay: 600.ms);
+        .scale(
+          begin: const Offset(1.0, 1.0),
+          end: const Offset(1.03, 1.03),
+          duration: 1200.ms,
+          delay: 600.ms,
+        );
   }
 }

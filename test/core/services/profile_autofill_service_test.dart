@@ -5,7 +5,9 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:piggyvault/core/services/profile_autofill_service.dart';
+import 'package:piggyvault/core/services/biometric_service.dart';
 import 'package:piggyvault/core/security/stub_secure_storage_service.dart';
 
 void main() {
@@ -189,7 +191,7 @@ void main() {
 }
 
 /// Mock biometric that always returns true for auth.
-class _AlwaysTrueBiometric extends BiometricService {
+class _AlwaysTrueBiometric implements BiometricService {
   @override
   Future<bool> authenticate({
     String reason = '',
@@ -201,10 +203,16 @@ class _AlwaysTrueBiometric extends BiometricService {
 
   @override
   Future<bool> isAvailable() async => true;
+
+  @override
+  Future<List<BiometricType>> getAvailableBiometrics() async => const [];
+
+  @override
+  Future<String> getBiometricLabel() async => 'Biometric';
 }
 
 /// Mock biometric that always returns false for auth.
-class _AlwaysFalseBiometric extends BiometricService {
+class _AlwaysFalseBiometric implements BiometricService {
   @override
   Future<bool> authenticate({
     String reason = '',
@@ -216,4 +224,10 @@ class _AlwaysFalseBiometric extends BiometricService {
 
   @override
   Future<bool> isAvailable() async => false;
+
+  @override
+  Future<List<BiometricType>> getAvailableBiometrics() async => const [];
+
+  @override
+  Future<String> getBiometricLabel() async => 'Biometric';
 }

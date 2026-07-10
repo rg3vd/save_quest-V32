@@ -12,7 +12,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
 
 /// Minimum touch target size (Material Design spec).
 const double kMinTouchTarget = 48.0;

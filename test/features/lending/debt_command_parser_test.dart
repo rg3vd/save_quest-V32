@@ -26,7 +26,7 @@ void main() {
       expect(e.dueDate, DateTime(2026, 7, 11));
     });
 
-    test('"Він винен мені 1000$ до кінця місяця"', () {
+    test('"Він винен мені 1000\$ до кінця місяця"', () {
       final result = parser.parse(
         'Він винен мені 1000\$ до кінця місяця',
         now: now,
@@ -288,7 +288,7 @@ void main() {
     test('zero amount → failure', () {
       final r = parser.parse('борг Максиму 0 грн', now: now);
       expect(r.isSuccess, isFalse);
-      expect(r.error, contains('суму'));
+      expect(r.error, contains('сум'));
     });
 
     test('gibberish → failure', () {

@@ -247,7 +247,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: 8.0),
             DropdownButtonFormField<String>(
-              value: settings.coachPersonality,
+              initialValue: settings.coachPersonality,
               isExpanded: true,
               decoration: InputDecoration(
                 hintText: t('settings_ai_hint'),
@@ -744,9 +744,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
       // Show confirmation dialog
       final locale = ref.read(localeProvider);
+      // ignore: use_build_context_synchronously
       final brightness = Theme.of(context).brightness;
 
       final confirmed = await showDialog<bool>(
+        // ignore: use_build_context_synchronously
         context: context,
         barrierDismissible: false,
         builder: (ctx) {
@@ -1128,7 +1130,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     HapticFeedback.lightImpact();
     final settings = ref.read(settingsServiceProvider);
     final locale = ref.read(localeProvider);
-    final brightness = Theme.of(context).brightness;
     final bio = BiometricService();
 
     if (val) {

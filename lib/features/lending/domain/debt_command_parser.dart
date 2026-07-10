@@ -97,11 +97,15 @@ class DebtCommandParser {
 
     // Extract debtor name.
     final nameMatch = _namePattern.firstMatch(normalized);
-    if (nameMatch == null) {
+    // Fallback: "NAME повинен/винен NUMBER" (subject before verb)
+    final nameMatchSubject = nameMatch == null
+        ? _namePatternSubject.firstMatch(normalized)
+        : null;
+    if (nameMatch == null && nameMatchSubject == null) {
       return const DebtParseResult.failure('Не вдалося знайти ім\'я боржника');
     }
 
-    final rawName = nameMatch.group(1)!.trim();
+    final rawName = (nameMatch?.group(1) ?? nameMatchSubject?.group(1))!.trim();
     final debtorName = _deInflectName(rawName);
 
     if (debtorName.isEmpty) {
@@ -161,7 +165,7 @@ class DebtCommandParser {
     }
     // Male dative: -ю → -й ("Андрію" → "Андрій")
     else if (result.endsWith('ю') && result.length > 3) {
-      result = result.substring(0, result.length - 1) + 'й';
+      result = '${result.substring(0, result.length - 1)}й';
     }
     // Male genitive: -а → remove ("Максима" → "Максим")
     // Keep female names ending in -а (Олена)
@@ -175,7 +179,7 @@ class DebtCommandParser {
     else if (result.endsWith('і') && result.length > 4) {
       final beforeI = result[result.length - 2];
       if (_isVowel(beforeI) || beforeI == 'н' || beforeI == 'р') {
-        result = result.substring(0, result.length - 1) + 'а';
+        result = '${result.substring(0, result.length - 1)}а';
       }
     }
 
@@ -193,25 +197,25 @@ class DebtCommandParser {
   _DateParseResult _parseDate(String text, DateTime now) {
     if (text.contains('завтра') && !text.contains('після')) {
       return _DateParseResult(
-          date: now.add(const Duration(days: 1)), found: true);
+          date: _dateOnly(now.add(const Duration(days: 1))), found: true);
     }
     if (text.contains('післязавтра') || text.contains('після завтра')) {
       return _DateParseResult(
-          date: now.add(const Duration(days: 2)), found: true);
+          date: _dateOnly(now.add(const Duration(days: 2))), found: true);
     }
     final throughDays =
-        RegExp(r'через\s+(\d+)\s+(?:днів|дня|день|доби)').firstMatch(text);
+        RegExp(r'через\s+(\d+)\s+(?:днів|дня|день|доби|дні)').firstMatch(text);
     if (throughDays != null) {
       final days = int.parse(throughDays.group(1)!);
       return _DateParseResult(
-          date: now.add(Duration(days: days)), found: true);
+          date: _dateOnly(now.add(Duration(days: days))), found: true);
     }
     final throughWeeks =
         RegExp(r'через\s+(\d+)\s+(?:тижнів|тиждень|тижні)').firstMatch(text);
     if (throughWeeks != null) {
       final weeks = int.parse(throughWeeks.group(1)!);
       return _DateParseResult(
-          date: now.add(Duration(days: weeks * 7)), found: true);
+          date: _dateOnly(now.add(Duration(days: weeks * 7))), found: true);
     }
     if (text.contains('кінц')) {
       return _DateParseResult(
@@ -246,6 +250,10 @@ class DebtCommandParser {
 
     return _DateParseResult(date: null, found: false);
   }
+
+  /// Strips time component from a DateTime, returning midnight (00:00:00).
+  DateTime _dateOnly(DateTime dt) =>
+      DateTime(dt.year, dt.month, dt.day);
 
   _MonthInfo? _findMonthName(String text) {
     const months = [
@@ -285,7 +293,12 @@ class DebtCommandParser {
   );
 
   static final _namePattern = RegExp(
-    r'(?:борг|повинен|винен)\s+([а-яієїґ]{2,}(?:\s+[а-яієїґ]{2,})?)\s+\d',
+    r'(?:борг|повинен|винен)\s+([а-яієїґ]{1,}(?:\s+[а-яієїґ]{1,})?)\s+\d',
+  );
+
+  /// Fallback: "NAME повинен/винен NUMBER" — name comes before the verb.
+  static final _namePatternSubject = RegExp(
+    r'([а-яієїґ]{2,})\s+(?:повинен|винен)\s+\d',
   );
 }
 

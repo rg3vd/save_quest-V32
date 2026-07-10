@@ -23,7 +23,6 @@ import '../../data/database.dart';
 import '../providers/providers.dart';
 import '../providers/services_provider.dart';
 import 'deposits/deposit_service.dart';
-import 'deposits/deposit_result.dart';
 
 /// Parsed rule configuration. Deserialized from [AutoSaveRule.configJson].
 class RuleConfig {
@@ -88,15 +87,13 @@ class RuleEvaluationResult {
     this.reason,
   });
 
-  const RuleEvaluationResult.no({String? reason})
+  const RuleEvaluationResult.no({this.reason})
       : shouldExecute = false,
-        amountCents = null,
-        reason = reason;
+        amountCents = null;
 
-  const RuleEvaluationResult.yes({required int amount, String? reason})
+  const RuleEvaluationResult.yes({required int amount, this.reason})
       : shouldExecute = true,
-        amountCents = amount,
-        reason = reason;
+        amountCents = amount;
 }
 
 /// Event types that can trigger 'event' rules.

@@ -129,27 +129,6 @@ class PriceForecastService implements IPriceForecastService {
     List<PriceHistoryData> history,
     int horizonDays,
   ) async {
-    // Build anonymized price series.
-    final priceSeries = history.map((h) {
-      final priceUah = h.priceCents / 100.0;
-      final dateStr = h.recordedAt.toIso8601String().split('T').first;
-      return '$dateStr: $priceUah грн (${h.storeName})';
-    }).join('\n');
-
-    final prompt = '''
-Аналіз цін на товар: "${goal.name}"
-Поточна цільова сума: ${goal.targetAmount / 100.0} грн
-
-Історія спостережень цін (анонімні дані):
-$priceSeries
-
-Проаналізуй тренд цін та дай прогноз на $horizonDays днів вперед.
-Відповідай в форматі:
-TREND: decreasing|increasing|stable
-PREDICTED_PRICE: <число в грн>
-SUMMARY: <короткий висновок українською, 1-2 речення>
-''';
-
     final aiResponse = await _ai.generateInsight(
       transactionTitle: goal.name,
       transactionCategory: 'price_forecast',

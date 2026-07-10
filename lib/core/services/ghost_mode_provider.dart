@@ -19,7 +19,6 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../security/secure_storage_service.dart';
-import '../security/stub_secure_storage_service.dart';
 import '../security/security_providers.dart';
 
 /// Ghost Mode state.

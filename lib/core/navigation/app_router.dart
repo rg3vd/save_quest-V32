@@ -9,7 +9,7 @@ import '../../features/onboarding/screens/goal_b_setup_screen.dart';
 import '../../features/onboarding/screens/setup_finish_screen.dart';
 import '../../features/quick_start/quick_start_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
-import '../../features/dashboard/screens/goal_detail_screen.dart';
+// import '../../features/dashboard/screens/goal_detail_screen.dart';
 import '../../features/deposit/screens/deposit_screen.dart';
 import '../../features/deposit/screens/history_screen.dart';
 import '../../features/deposit/screens/analytics_screen.dart';
@@ -223,6 +223,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+/*
       GoRoute(
         path: '/goal-detail/:goalId',
         builder: (context, state) {
@@ -230,6 +231,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return GoalDetailScreen(goalId: goalId);
         },
       ),
+*/
       GoRoute(
         path: '/savings-calculator',
         builder: (context, state) => const SavingsCalculatorScreen(),

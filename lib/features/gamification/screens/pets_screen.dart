@@ -36,116 +36,6 @@ class PetsScreen extends ConsumerWidget {
   /// XP-based leveling:
   /// Each deposit gives pet XP = (depositAmount / 100).round()
   /// Level thresholds: level * 200 XP needed per level
-  int _calculatePetLevel(int totalPetXp) {
-    // Level 1: 0 XP, Level 2: 200 XP, Level 3: 600 XP, Level N: N*(N-1)*100 XP
-    // Inverse: find max N where N*(N-1)*100 <= totalPetXp
-    int level = 1;
-    while ((level + 1) * level * 100 <= totalPetXp) {
-      level++;
-    }
-    return level;
-  }
-
-  int _xpForNextLevel(int level) {
-    // XP needed to go from current level to next
-    final currentThreshold = level * (level - 1) * 100;
-    final nextThreshold = (level + 1) * level * 100;
-    return nextThreshold - currentThreshold;
-  }
-
-  int _xpProgressInLevel(int totalPetXp, int level) {
-    final currentThreshold = level * (level - 1) * 100;
-    return totalPetXp - currentThreshold;
-  }
-
-  /// Get pet mood label.
-  String _getMoodLabel(int happiness, String Function(String) t) {
-    if (happiness >= 60) return t('pet_happy');
-    if (happiness >= 25) return t('pet_hungry');
-    return t('pet_sad');
-  }
-
-  /// Get mood color.
-  Color _getMoodColor(int happiness) {
-    if (happiness >= 60) return AppColors.success;
-    if (happiness >= 25) return AppColors.warning;
-    return AppColors.error;
-  }
-
-  Future<void> _feedPet(
-      BuildContext context, WidgetRef ref, Pet pet, String Function(String) t) async {
-    final db = ref.read(databaseProvider);
-    final profile = await db.getUserProfile();
-    if (profile == null) return;
-
-    if (profile.skillPoints < 1) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(t('pet_no_sp'))),
-        );
-      }
-      return;
-    }
-
-    await db.transaction(() async {
-      await db.update(db.pets).replace(pet.copyWith(
-        happinessLevel: 100,
-        lastFedAt: DateTime.now(),
-      ));
-      await db.insertUserProfile(
-          profile.copyWith(skillPoints: profile.skillPoints - 1));
-    });
-
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            t('pet_feed_success'),
-            style: AppTypography.bodySmall(context, color: AppColors.success),
-          ),
-        ),
-      );
-    }
-
-    // ignore: unused_result
-    ref.refresh(userProfileProvider);
-    // ignore: unused_result
-    ref.refresh(petsProvider);
-  }
-
-  Future<void> _adoptPet(
-      BuildContext context, WidgetRef ref, String type) async {
-    final db = ref.read(databaseProvider);
-    final now = DateTime.now();
-    await db.into(db.pets).insert(
-          Pet(
-            id: const Uuid().v4(),
-            petType: type,
-            happinessLevel: 100,
-            lastFedAt: now,
-            createdAt: now,
-            updatedAt: now,
-            isSynced: false,
-            serverVersion: 0,
-          ),
-        );
-    // ignore: unused_result
-    ref.refresh(petsProvider);
-  }
-
-  /// Add XP to pet when a deposit is made.
-  /// Called from deposit flow. XP = depositAmount / 100 (rounded).
-  /// The pet levels up automatically based on total accumulated XP.
-  /// Since we don't have a dedicated pet_xp column, we use a simple heuristic:
-  /// pet happiness resets to 100 on each feed, so "feeds done" = happiness resets.
-  /// For XP, we'll store it via the profile's XP as a proxy.
-  /// 
-  /// Simplified approach: pet level = 1 + floor(profile.xp / 500).
-  /// This ties pet growth to overall player progress.
-  static int getPetLevelFromProfile(int profileXp) {
-    return 1 + (profileXp ~/ 500);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final petsAsync = ref.watch(petsProvider);
@@ -308,6 +198,48 @@ class PetsScreen extends ConsumerWidget {
             Center(child: Text('${t("common_error")}: $e')),
       ),
     );
+  }
+
+  Color _getMoodColor(int happiness) {
+    if (happiness > 70) return AppColors.success;
+    if (happiness > 30) return AppColors.warning;
+    return AppColors.error;
+  }
+
+  String _getMoodLabel(int happiness, String Function(String) t) {
+    if (happiness > 70) return t('pet_mood_happy');
+    if (happiness > 30) return t('pet_mood_neutral');
+    return t('pet_mood_sad');
+  }
+
+  int getPetLevelFromProfile(int profileXp) {
+    return (profileXp ~/ 500) + 1;
+  }
+
+  Future<void> _feedPet(BuildContext context, WidgetRef ref, Pet pet, String Function(String) t) async {
+    final db = ref.read(databaseProvider);
+    await db.update(db.pets).replace(pet.copyWith(
+      happinessLevel: 100,
+      lastFedAt: DateTime.now(),
+    ));
+    ref.invalidate(petsProvider);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t('pet_fed_success'))),
+      );
+    }
+  }
+
+  Future<void> _adoptPet(BuildContext context, WidgetRef ref, String type) async {
+    final db = ref.read(databaseProvider);
+    await db.into(db.pets).insert(
+      PetsCompanion.insert(
+        id: const Uuid().v4(),
+        petType: type,
+        lastFedAt: DateTime.now(),
+      )
+    );
+    ref.invalidate(petsProvider);
   }
 
   Widget _buildAdoptionScreen(BuildContext context, WidgetRef ref,

@@ -16,7 +16,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
-import 'package:drift/drift.dart' show Value, GoalsCompanion;
+import 'package:drift/drift.dart' show Value;
 import 'package:piggyvault/core/security/encryption_service.dart';
 import 'package:piggyvault/core/security/stub_encryption_service.dart';
 import 'package:piggyvault/data/database.dart';
@@ -27,8 +27,8 @@ void main() {
       final db = AppDatabase.connect(NativeDatabase.memory());
       addTearDown(() => db.close());
 
-      // After opening, the schema version must be 12 (Batch 12).
-      expect(db.schemaVersion, 12);
+      // After opening, the schema version must be 13 (Batch 16).
+      expect(db.schemaVersion, 13);
     });
 
     test('sync fields are present on all tables', () async {

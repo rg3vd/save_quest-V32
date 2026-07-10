@@ -21,10 +21,8 @@ library;
 
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/security/secure_storage_service.dart';
-import '../../../core/security/security_providers.dart';
-import 'domain/bank_transaction.dart';
-import 'domain/mcc_categorizer.dart';
+import '../domain/bank_transaction.dart';
+import '../domain/mcc_categorizer.dart';
 
 /// Abstract datasource for fetching transactions from a bank API.
 abstract class IBankDataSource {

@@ -43,9 +43,7 @@ class LendingState {
 
 class LendingNotifier extends StateNotifier<LendingState> {
   final ILendingRepository _repo;
-  final Ref _ref;
-
-  LendingNotifier(this._repo, this._ref) : super(const LendingState()) {
+  LendingNotifier(this._repo) : super(const LendingState()) {
     _loadDebts();
   }
 
@@ -159,5 +157,5 @@ class LendingNotifier extends StateNotifier<LendingState> {
 final lendingNotifierProvider =
     StateNotifierProvider<LendingNotifier, LendingState>((ref) {
   final repo = ref.watch(lendingRepositoryProvider);
-  return LendingNotifier(repo, ref);
+  return LendingNotifier(repo);
 });

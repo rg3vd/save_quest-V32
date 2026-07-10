@@ -1022,7 +1022,7 @@ class BackupService {
                     if (amt.round() > 0) {
                       await _db.into(_db.depositAllocations).insert(
                             DepositAllocation(
-                              id: '${depositId}_${goalId}',
+                              id: '${depositId}_$goalId',
                               depositId: depositId,
                               goalId: goalId,
                               amount: amt.round(),

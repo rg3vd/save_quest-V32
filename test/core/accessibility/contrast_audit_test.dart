@@ -12,7 +12,7 @@ import 'package:piggyvault/core/accessibility/accessibility_helpers.dart';
 void main() {
   group('WCAG AA contrast — normal text (≥ 4.5:1)', () {
     for (final pair in ContrastAudit.normalTextPairs) {
-      test('${pair.name}: 0x${pair.fg.value.toRadixString(16)} on 0x${pair.bg.value.toRadixString(16)}',
+      test('${pair.name}: 0x${pair.fg.toARGB32().toRadixString(16)} on 0x${pair.bg.toARGB32().toRadixString(16)}',
           () {
         final ratio = contrastRatio(pair.fg, pair.bg);
         expect(
@@ -28,7 +28,7 @@ void main() {
 
   group('WCAG AA contrast — large text (≥ 3.0:1)', () {
     for (final pair in ContrastAudit.largeTextPairs) {
-      test('${pair.name}: 0x${pair.fg.value.toRadixString(16)} on 0x${pair.bg.value.toRadixString(16)}',
+      test('${pair.name}: 0x${pair.fg.toARGB32().toRadixString(16)} on 0x${pair.bg.toARGB32().toRadixString(16)}',
           () {
         final ratio = contrastRatio(pair.fg, pair.bg);
         expect(

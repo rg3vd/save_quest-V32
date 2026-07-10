@@ -56,9 +56,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             if (!context.mounted) return;
             ShieldActivationDialog.show(context, state.shieldDaysSaved);
             if (state.isBonusAvailable) {
-              Future.delayed(const Duration(seconds: 2), () {
-                if (!mounted) return;
-                DailyBonusDialog.show(context);
+      Future.delayed(const Duration(seconds: 2), () {
+        if (!mounted) return;
+        // ignore: use_build_context_synchronously
+        DailyBonusDialog.show(context);
               });
             }
           });

@@ -154,7 +154,7 @@ void main() {
       await generator.generateGamingGoals();
 
       final goals = await db.getAllGoals();
-      for (final goal in goals) {
+      for (final _ in goals) {
         // Goals table has no url field — verify by checking the
         // Goals columns don't contain 'url'.
         // (The url field exists only in PriceHistory, not Goals.)

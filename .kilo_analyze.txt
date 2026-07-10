@@ -1,0 +1,49 @@
+﻿Analyzing save_quest...
+
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:89:25 - The method '_buildProjections' isn't defined for the type 'GoalDetailScreen'. Try correcting the name to the name of an existing method, or defining a method named '_buildProjections'. - undefined_method
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:157:10 - The body might complete normally, causing 'null' to be returned, but the return type, 'Widget', is a potentially non-nullable type. Try adding either a return or a throw statement at the end. - body_might_complete_normally
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:159:48 - Undefined name 'avgPerDay'. Try correcting the name to one that is defined, or defining the name. - undefined_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:160:13 - Undefined name 'forecastText'. Try correcting the name to one that is defined, or defining the name. - undefined_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:161:13 - Expected a class member. Try placing this code inside a class member. - expected_class_member
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:161:18 - Expected an identifier. - missing_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:161:18 - Methods must have an explicit list of parameters. Try adding a parameter list. - missing_method_parameters
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:162:13 - Undefined name 'forecastText'. Try correcting the name to one that is defined, or defining the name. - undefined_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:162:49 - Undefined name 'locale'. Try correcting the name to one that is defined, or defining the name. - undefined_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:166:9 - 'return' can't be used as an identifier because it's a keyword. Try renaming this to be an identifier that isn't a keyword. - expected_identifier_but_got_keyword
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:166:9 - Expected to find ';'. - expected_token
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:166:9 - Variables must be declared using the keywords 'const', 'final', 'var' or a type name. Try adding the name of the type of the variable or the keyword 'var'. - missing_const_final_var_or_type
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:167:18 - Named parameters must be enclosed in curly braces ('{' and '}'). Try surrounding the named parameters in curly braces. - named_parameter_outside_group
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:167:18 - Using a colon as the separator before a default value is no longer supported. Try replacing the colon with an equal sign. - obsolete_colon_for_default_value
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:168:16 - Named parameters must be enclosed in curly braces ('{' and '}'). Try surrounding the named parameters in curly braces. - named_parameter_outside_group
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:168:16 - Using a colon as the separator before a default value is no longer supported. Try replacing the colon with an equal sign. - obsolete_colon_for_default_value
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:168:18 - The default value of an optional parameter must be constant. - non_constant_default_value
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:170:54 - Undefined name 'accentColor'. Try correcting the name to one that is defined, or defining the name. - undefined_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:177:44 - Undefined name 'locale'. Try correcting the name to one that is defined, or defining the name. - undefined_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:179:25 - Undefined name 'context'. Try correcting the name to one that is defined, or defining the name. - undefined_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:180:56 - Undefined name 'brightness'. Try correcting the name to one that is defined, or defining the name. - undefined_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:185:23 - Undefined name 'forecastText'. Try correcting the name to one that is defined, or defining the name. - undefined_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:186:54 - Undefined name 'context'. Try correcting the name to one that is defined, or defining the name. - undefined_identifier
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:193:10 - A function body must be provided. Try adding a function body. - missing_function_body
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:194:7 - Expected a method, getter, setter or operator declaration. This appears to be incomplete code. Try removing it or completing it. - expected_executable
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:194:8 - Expected a method, getter, setter or operator declaration. This appears to be incomplete code. Try removing it or completing it. - expected_executable
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:195:5 - Expected a method, getter, setter or operator declaration. This appears to be incomplete code. Try removing it or completing it. - expected_executable
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:195:6 - Unexpected text ';'. Try removing the text. - unexpected_token
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:196:3 - Expected a method, getter, setter or operator declaration. This appears to be incomplete code. Try removing it or completing it. - expected_executable
+  error - lib\features\dashboard\screens\goal_detail_screen.dart:410:1 - Expected a method, getter, setter or operator declaration. This appears to be incomplete code. Try removing it or completing it. - expected_executable
+  error - lib\features\gamification\screens\pets_screen.dart:70:29 - The method '_getMoodColor' isn't defined for the type 'PetsScreen'. Try correcting the name to the name of an existing method, or defining a method named '_getMoodColor'. - undefined_method
+  error - lib\features\gamification\screens\pets_screen.dart:71:29 - The method '_getMoodLabel' isn't defined for the type 'PetsScreen'. Try correcting the name to the name of an existing method, or defining a method named '_getMoodLabel'. - undefined_method
+  error - lib\features\gamification\screens\pets_screen.dart:79:28 - The method 'getPetLevelFromProfile' isn't defined for the type 'PetsScreen'. Try correcting the name to the name of an existing method, or defining a method named 'getPetLevelFromProfile'. - undefined_method
+  error - lib\features\gamification\screens\pets_screen.dart:188:36 - The method '_feedPet' isn't defined for the type 'PetsScreen'. Try correcting the name to the name of an existing method, or defining a method named '_feedPet'. - undefined_method
+  error - lib\features\gamification\screens\pets_screen.dart:236:30 - The method '_adoptPet' isn't defined for the type 'PetsScreen'. Try correcting the name to the name of an existing method, or defining a method named '_adoptPet'. - undefined_method
+warning - lib\core\data\seed_data_generator.dart:14:8 - Unused import: 'package:uuid/uuid.dart'. Try removing the import directive. - unused_import
+warning - lib\core\services\price_forecast_service.dart:139:11 - The value of the local variable 'prompt' isn't used. Try removing the variable or using it. - unused_local_variable
+warning - lib\features\dashboard\screens\goal_detail_screen.dart:14:7 - The declaration '<unnamed>' isn't referenced. Try removing the declaration of '<unnamed>'. - unused_element
+warning - lib\features\gamification\screens\pets_screen.dart:4:8 - Unused import: 'package:uuid/uuid.dart'. Try removing the import directive. - unused_import
+warning - lib\features\lending\presentation\lending_notifier.dart:46:13 - The value of the field '_ref' isn't used. Try removing the field, or using it. - unused_field
+   info - lib\data\backup_service.dart:1025:46 - Unnecessary escape in string literal. Remove the '\' escape. - unnecessary_string_escapes
+   info - lib\features\dashboard\screens\goal_detail_screen.dart:166:9 - An uninitialized variable should have an explicit type annotation. Try adding a type annotation. - prefer_typing_uninitialized_variables
+   info - lib\features\dashboard\screens\goal_detail_screen.dart:166:16 - The variable name 'SurfaceCard' isn't a lowerCamelCase identifier. Try changing the name to follow the lowerCamelCase style. - non_constant_identifier_names
+   info - lib\features\lending\presentation\add_payment_screen.dart:29:7 - The private field _remainingCents could be 'final'. Try making the field 'final'. - prefer_final_fields
+   info - lib\features\lending\presentation\add_payment_screen.dart:30:7 - The private field _totalCents could be 'final'. Try making the field 'final'. - prefer_final_fields
+
+45 issues found.

@@ -6,6 +6,7 @@ library;
 
 import 'package:uuid/uuid.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/drift.dart';
 import '../../../data/database.dart';
 import '../../../core/providers/providers.dart';
 import '../domain/lending_entities.dart';

@@ -68,7 +68,6 @@ class _CountdownTimerState extends State<CountdownTimer> {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
     final color = _isOverdue
         ? AppColors.error
         : _remaining.inHours < 24

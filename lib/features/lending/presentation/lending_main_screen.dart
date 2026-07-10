@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/providers/l10n.dart';
+import '../domain/lending_entities.dart';
 import 'widgets/holo_contract_card.dart';
 
 // Stub provider — in production this would come from Drift via a
@@ -146,8 +147,8 @@ class _DebtList extends ConsumerWidget {
               size: 64,
               color: AppColors.textTertiary(brightness),
             ).animate(onPlay: (c) => c.repeat()).fadeIn(duration: 800.ms).then().scale(
-                  begin: 1.0,
-                  end: 1.05,
+                  begin: const Offset(1.0, 1.0),
+                  end: const Offset(1.05, 1.05),
                   duration: 1200.ms,
                 ),
             const SizedBox(height: 16),

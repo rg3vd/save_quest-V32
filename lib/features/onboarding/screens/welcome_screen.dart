@@ -79,6 +79,20 @@ class WelcomeScreen extends ConsumerWidget {
                   context.go('/onboarding-a');
                 },
               ),
+              const SizedBox(height: 12),
+              // Quick Start (F16 — Seed Goals)
+              TextButton(
+                onPressed: () => context.go('/quick-start'),
+                child: Text(
+                  locale == 'en'
+                      ? '🎮 Quick Start — Gaming Goals'
+                      : '🎮 Швидкий старт — Ігрові цілі',
+                  style: AppTypography.body(
+                    context,
+                    color: AppColors.accent,
+                  ).copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
               const SizedBox(height: 24),
             ],
           ),

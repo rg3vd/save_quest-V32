@@ -7,6 +7,7 @@ import '../../features/onboarding/screens/welcome_screen.dart';
 import '../../features/onboarding/screens/goal_a_setup_screen.dart';
 import '../../features/onboarding/screens/goal_b_setup_screen.dart';
 import '../../features/onboarding/screens/setup_finish_screen.dart';
+import '../../features/quick_start/quick_start_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/dashboard/screens/goal_detail_screen.dart';
 import '../../features/deposit/screens/deposit_screen.dart';
@@ -46,7 +47,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final isSplash = state.uri.path == '/';
       final isOnboarding = state.uri.path.startsWith('/welcome') ||
-          state.uri.path.startsWith('/onboarding');
+          state.uri.path.startsWith('/onboarding') ||
+          state.uri.path.startsWith('/quick-start');
       final completedOnboarding = settings.hasCompletedOnboarding;
 
       if (isSplash) return null; // Let the splash screen finish its animation
@@ -71,6 +73,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/welcome',
         builder: (context, state) => const WelcomeScreen(),
+      ),
+      // Quick Start (F16 — Seed Goals)
+      GoRoute(
+        path: '/quick-start',
+        builder: (context, state) => const QuickStartScreen(),
       ),
       GoRoute(
         path: '/onboarding-a',
